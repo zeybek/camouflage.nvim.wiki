@@ -9,6 +9,7 @@
 | `:CamouflageToggle` | Toggle camouflage on/off globally |
 | `:CamouflageRefresh` | Force refresh decorations on all visible buffers |
 | `:CamouflageStatus` | Show status info: enabled state, masked count, parser used |
+| `:CamouflageParsers` | List all registered parsers (priority, source, filetypes, patterns) |
 | `:CamouflageInit` | Create a `.camouflage.yaml` template in the project root |
 | `:CamouflageInit!` | Overwrite existing `.camouflage.yaml` |
 
@@ -45,6 +46,14 @@ The yank command behavior:
 | `:CamouflagePwnedCheckBuffer` | Check all values in the entire buffer |
 | `:CamouflagePwnedClear` | Clear pwned indicators from the buffer |
 | `:CamouflagePwnedClearCache` | Clear the in-memory pwned check cache |
+
+### JWT Expiry Commands
+
+| Command | Description |
+|---------|-------------|
+| `:CamouflageExpiryToggle` | Toggle the JWT expiry check on/off at runtime |
+
+The expiry check runs automatically on every decoration cycle (via the `variable_detected` hook) and refreshes badge text periodically via a background timer — no manual check/refresh command is needed.
 
 ### Project Config Commands
 

@@ -17,6 +17,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - **Reveal & Yank**: Temporarily reveal or copy masked values
 - **Follow Cursor Mode**: Auto-reveal the current line as you navigate
 - **Have I Been Pwned**: Check passwords against the breach database
+- **JWT Expiry Hints**: Decode `exp` claim and show `[expires in 2h]` badges
 - **Telescope & Snacks.nvim**: Mask values in preview buffers
 - **Lualine component**: Show masking status in your statusline
 - **Project config**: Enforce repo-level defaults via `.camouflage.yaml`
@@ -49,6 +50,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - [[Commands and Keymaps]] — All commands and suggested keybindings
 - [[Supported File Formats]] — Complete list of supported file types
 - [[Custom Patterns]] — Define patterns for unsupported file types
+- [[Custom Parsers]] — Register your own parsers via the public API
 
 ### Configuration
 - [[Configuration]] — Full configuration reference
@@ -57,6 +59,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 
 ### Features
 - [[Have I Been Pwned]] — Password breach checking integration
+- [[JWT Expiry Hints]] — Decode JWT `exp` claim and show inline expiry badges
 - [[Integrations]] — Telescope, Snacks.nvim, nvim-cmp, Lualine
 - [[TreeSitter]] — TreeSitter queries and customization
 

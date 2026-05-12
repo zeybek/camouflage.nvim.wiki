@@ -88,6 +88,23 @@ require('camouflage').setup({
     line_hl = 'CamouflagePwned',
   },
 
+  -- Per-value checks (shared badges renderer)
+  checks = {
+    badges = {
+      position = 'right_align',   -- 'right_align' | 'eol' | 'inline'
+      separator = ' ',
+      separator_hl = 'Comment',
+    },
+    expiry = {
+      enabled = true,
+      show_threshold_seconds = 86400,   -- show badge when < 24h left
+      warn_threshold_seconds = 3600,    -- warning color when < 1h left
+      show_provider = true,             -- include name from iss claim
+      refresh = { auto_interval = 60 }, -- background timer seconds, 0 disables
+    },
+    -- Legacy `pwned = { ... }` above is mirrored into checks.pwned automatically.
+  },
+
   -- Project config
   project_config = {
     enabled = true,

@@ -9,6 +9,7 @@
 - [[Commands and Keymaps]]
 - [[Supported File Formats]]
 - [[Custom Patterns]]
+- [[Custom Parsers]]
 
 ### Configuration
 - [[Configuration]]
@@ -17,6 +18,7 @@
 
 ### Features
 - [[Have I Been Pwned]]
+- [[JWT Expiry Hints]]
 - [[Integrations]]
 - [[TreeSitter]]
 

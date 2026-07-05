@@ -139,9 +139,11 @@ Use the `;extends` directive to add patterns to existing queries without replaci
 ### Query Location Priority
 
 Queries are loaded in this order:
-1. User overrides: `~/.config/nvim/after/queries/<lang>/camouflage.scm`
-2. Plugin queries: `queries/<lang>/camouflage.scm`
-3. Inline fallback queries (defined in `treesitter.lua`)
+
+1. Runtime-registered queries from `register_parser({ treesitter = { query = ... } })`
+2. Runtimepath queries, including user overrides such as `~/.config/nvim/after/queries/<lang>/camouflage.scm`
+3. Plugin queries such as `queries/<lang>/camouflage.scm`
+4. Inline fallback queries defined in `treesitter.lua`
 
 ## Debugging TreeSitter
 
@@ -168,3 +170,4 @@ require('camouflage').setup({ debug = true })
 
 - [[Supported File Formats]] — All supported file types
 - [[Custom Patterns]] — Regex-based custom patterns for unsupported types
+- [[Custom Parsers]] — Runtime parser and inline TreeSitter query registration

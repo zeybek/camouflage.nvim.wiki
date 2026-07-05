@@ -8,7 +8,7 @@
 |---------|-------------|
 | `:CamouflageToggle` | Toggle camouflage on/off globally |
 | `:CamouflageRefresh` | Force refresh decorations on all visible buffers |
-| `:CamouflageStatus` | Show status info: enabled state, masked count, parser used |
+| `:CamouflageStatus` | Show status info: enabled state, masked count, parser, policy state, ignored count |
 | `:CamouflageParsers` | List all registered parsers (priority, source, filetypes, patterns) |
 | `:CamouflageInit` | Create a `.camouflage.yaml` template in the project root |
 | `:CamouflageInit!` | Overwrite existing `.camouflage.yaml` |
@@ -55,6 +55,25 @@ The yank command behavior:
 
 The expiry check runs automatically on every decoration cycle (via the `variable_detected` hook) and refreshes badge text periodically via a background timer — no manual check/refresh command is needed.
 
+### Weak Secret Commands
+
+| Command | Description |
+|---------|-------------|
+| `:CamouflageWeakSecretToggle` | Toggle offline weak-secret badges on/off at runtime |
+
+The weak-secret check runs locally during masking and writes badges through the shared checks renderer.
+
+### Workspace Audit Commands
+
+| Command | Description |
+|---------|-------------|
+| `:CamouflageAudit` | Scan the current project root and populate quickfix by default |
+| `:CamouflageAudit {path}` | Scan a specific file or directory |
+| `:CamouflageAudit!` | Scan the current project root into the current window's location-list |
+| `:CamouflageAudit! {path}` | Scan a specific path into the current window's location-list |
+
+Audit output includes file, line, column, parser, key, value length, and policy metadata, but never plaintext values.
+
 ### Project Config Commands
 
 | Command | Description |
@@ -85,6 +104,8 @@ vim.keymap.set('n', '<leader>cy', '<cmd>CamouflageYank<cr>', { desc = 'Yank Valu
 vim.keymap.set('n', '<leader>cY', '<cmd>CamouflageYank!<cr>', { desc = 'Yank Value (Picker)' })
 vim.keymap.set('n', '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
 vim.keymap.set('n', '<leader>cs', '<cmd>CamouflageStatus<cr>', { desc = 'Camouflage Status' })
+vim.keymap.set('n', '<leader>ca', '<cmd>CamouflageAudit<cr>', { desc = 'Audit Workspace' })
+vim.keymap.set('n', '<leader>cw', '<cmd>CamouflageWeakSecretToggle<cr>', { desc = 'Toggle Weak Secret Check' })
 
 -- Have I Been Pwned
 vim.keymap.set('n', '<leader>cp', '<cmd>CamouflagePwnedCheck<cr>', { desc = 'Check Pwned' })
@@ -122,3 +143,8 @@ wk.add({
   { '<leader>c', group = 'Camouflage' },
 })
 ```
+
+## See Also
+
+- [[Workspace Audit]] — Audit command behavior and Lua API
+- [[Weak Secret Check]] — Offline weak-secret badges

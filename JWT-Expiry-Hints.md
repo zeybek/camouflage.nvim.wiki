@@ -2,7 +2,7 @@
 
 camouflage.nvim detects JSON Web Token (JWT) values among the secrets it has masked, decodes the `exp` claim, and renders a badge next to the masked line showing how much time is left before the token expires.
 
-The badge is composed with any other check on the same line (such as [[Have I Been Pwned]]) through a shared **badges renderer**, so two checks never visually conflict.
+The badge is composed with any other check on the same line (such as [[Have I Been Pwned]] or [[Weak Secret Check]]) through a shared **badges renderer**, so checks do not visually conflict.
 
 ## Examples
 
@@ -41,7 +41,7 @@ Defaults: `show_threshold_seconds = 86400` (24h), `warn_threshold_seconds = 3600
 ```lua
 require('camouflage').setup({
   checks = {
-    -- Badges layer (shared by pwned + expiry + future checks)
+    -- Badges layer (shared by pwned + weak_secret + expiry + custom checks)
     badges = {
       position = 'right_align',  -- 'right_align' | 'eol' | 'inline'
       separator = ' ',           -- between adjacent badges
@@ -115,10 +115,10 @@ The hook system handles re-detection on every edit, and the background timer kee
 Both checks write `CheckResult` entries into a per-buffer store, keyed by line. The shared badges renderer:
 
 - Composes one extmark per line with all checks' `text` joined by `separator`.
-- Sorts checks by a fixed order (`pwned` → `expiry` → future checks alphabetically).
+- Sorts checks by a fixed order (`pwned` → `weak_secret` → `expiry` → custom checks alphabetically).
 - Lets the highest-severity check own the sign column and line highlight (only one of each is possible per line — `error` > `warning` > `info`).
 
-This is why a line with both a pwned password and a JWT (rare in practice) shows `[PWNED 5x] [expires in 2h]` cleanly without overlapping virtual text.
+This is why a line with multiple findings can show `[PWNED 5x] [weak: default] [expires in 2h]` cleanly without overlapping virtual text.
 
 ## Caveats
 
@@ -130,5 +130,6 @@ This is why a line with both a pwned password and a JWT (rare in practice) shows
 ## See Also
 
 - [[Have I Been Pwned]] — sibling check that also renders through the badges layer
+- [[Weak Secret Check]] — offline quality hints that share the same badges layer
 - [[Events and Hooks]] — the `variable_detected` hook that expiry subscribes to
 - [[Configuration]] — full configuration reference

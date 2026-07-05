@@ -2,7 +2,7 @@
 
 For file types not supported by the built-in parsers, you can define custom detection patterns using Lua patterns.
 
-> **Note:** Built-in parsers take priority over custom patterns. If a file matches a built-in parser (e.g., `.json`, `.env`), the custom pattern will not be used for that file.
+> **Note:** `config.patterns` and runtime parsers take priority over custom patterns. If a file already matches a configured parser (for example `.json` or `.env`) or a parser registered with `register_parser`, the custom pattern will not be used for that file.
 
 ## Basic Usage
 
@@ -134,13 +134,15 @@ Custom patterns use [Lua patterns](https://www.lua.org/pil/20.2.html), not regul
 
 ## How It Works
 
-1. When a buffer is opened, camouflage checks the filename against all `file_pattern` globs
-2. If a built-in parser matches, custom patterns are skipped
-3. Otherwise, each line is matched against the Lua `pattern`
-4. Captured groups are extracted based on `key_capture` and `value_capture`
-5. Matched values are masked like any other detected secret
+1. When a buffer is opened, camouflage checks `config.patterns`
+2. If no configured parser matches, runtime parser registrations with `filetypes` or `file_patterns` are checked by priority
+3. If no parser matches, `custom_patterns` are checked
+4. Each matching line is evaluated against the Lua `pattern`
+5. Captured groups are extracted based on `key_capture` and `value_capture`
+6. Matched values are masked like any other detected secret
 
 ## See Also
 
 - [[Supported File Formats]] — Built-in parsers
+- [[Custom Parsers]] — Runtime parser registration for reusable parser logic
 - [[Configuration]] — Full config reference

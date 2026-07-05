@@ -73,6 +73,7 @@ require('camouflage').setup({
   },
 
   -- Have I Been Pwned integration (requires Neovim 0.10+)
+  -- `pwned` is kept for compatibility and is mirrored into `checks.pwned`.
   pwned = {
     enabled = true,
     auto_check = true,            -- Check on BufEnter
@@ -102,7 +103,79 @@ require('camouflage').setup({
       show_provider = true,             -- include name from iss claim
       refresh = { auto_interval = 60 }, -- background timer seconds, 0 disables
     },
+    weak_secret = {
+      enabled = true,
+      min_length = 8,
+      min_sensitive_length = 12,
+      entropy_threshold = 3.0,
+      sensitive_key_patterns = {
+        'password',
+        'passwd',
+        'passphrase',
+        'secret',
+        'token',
+        'api[_%-]*key',
+        'access[_%-]*key',
+        'private[_%-]*key',
+        'client[_%-]*secret',
+        'auth[_%-]*token',
+        'credential',
+      },
+      ignored_key_patterns = {},
+      ignored_value_patterns = {},
+      common_values = {
+        'password',
+        'password1',
+        'password123',
+        'secret',
+        'secret123',
+        'changeme',
+        'changeit',
+        'admin',
+        'default',
+        'test',
+        'testing',
+        'demo',
+        'dummy',
+        'qwerty',
+        'letmein',
+        'welcome',
+        'hunter2',
+      },
+      show_sign = false,
+      sign_text = '!',
+      sign_hl = 'DiagnosticWarn',
+      show_virtual_text = true,
+      virtual_text_format = '[weak: %s]',
+      virtual_text_hl = 'DiagnosticWarn',
+      line_hl = nil,
+    },
     -- Legacy `pwned = { ... }` above is mirrored into checks.pwned automatically.
+    -- Registered public checks also read data-only options from checks.<name>.
+  },
+
+  -- Workspace audit
+  audit = {
+    ignore_patterns = { '.git', '.git/**', 'node_modules', 'node_modules/**' },
+    max_files_per_chunk = 50,
+    destination = 'quickfix',     -- 'quickfix' | 'loclist'
+    open = true,
+    notify = true,
+  },
+
+  -- Data-only masking policy
+  policy = {
+    enabled = true,
+    default_action = 'mask',      -- 'mask' | 'ignore'
+    terminal_path_ignores = {},
+    rules = {
+      -- {
+      --   id = 'ignore-debug-flags',
+      --   action = 'ignore',
+      --   key = { '^DEBUG$', '^PORT$' },
+      --   parser = { 'env', 'json', 'yaml' },
+      -- },
+    },
   },
 
   -- Project config
@@ -110,6 +183,7 @@ require('camouflage').setup({
     enabled = true,
     filename = '.camouflage.yaml',
     notify = true,
+    secure = false,               -- Gate project config behind vim.secure/:trust
     watch_enabled = true,
     watch_backend = 'auto',       -- 'auto' | 'autocmd' | 'fs' | 'both'
     watch_debounce_ms = 200,
@@ -151,6 +225,8 @@ require('camouflage').setup({
 | `scramble` | Deterministic character shuffle | `my_secret` → `ms_yecert` |
 
 The `scramble` style preserves the first and last characters, using a deterministic Fisher-Yates shuffle seeded by the content. This means the same value always produces the same scrambled output.
+
+`scramble` is cosmetic, not protective: it leaks the value length and character set. Use `stars`, `dotted`, or `text` when you want lower on-screen exposure.
 
 ### Mask Character
 
@@ -213,8 +289,51 @@ See [[Project Config]] and [[Buffer Local Config]] for details on layers 3 and 4
 
 Configuration changes via `config.set()` are applied immediately — the plugin automatically refreshes all visible buffers when settings change.
 
+## Workspace Audit Options
+
+`audit` configures `:CamouflageAudit`, which scans supported files into quickfix or location-list without returning plaintext values.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `ignore_patterns` | `string[]` | `{'.git', '.git/**', 'node_modules', 'node_modules/**'}` | Root-relative or basename globs skipped by audit |
+| `max_files_per_chunk` | `integer` | `50` | Number of files processed per scheduled async chunk |
+| `destination` | `'quickfix' \| 'loclist'` | `'quickfix'` | Default result list target |
+| `open` | `boolean` | `true` | Open the list after findings are written |
+| `notify` | `boolean` | `true` | Show audit completion notifications |
+
+See [[Workspace Audit]] for command and API details.
+
+## Rule-Based Policy Options
+
+`policy` decides whether already-detected variables should be masked or ignored. It is data-only and works in both `setup()` and `.camouflage.yaml`.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `enabled` | `boolean` | `true` | Enable policy evaluation |
+| `default_action` | `'mask' \| 'ignore'` | `'mask'` | Fallback action when no rule matches |
+| `terminal_path_ignores` | `string[]` | `{}` | Root-relative path globs ignored before ordered rules |
+| `rules` | `table[]` | `{}` | Ordered rules using path, parser, key, metadata, and safe value predicates |
+
+See [[Rule Based Policy]] for precedence, predicates, and examples.
+
+## Checks Namespace
+
+`checks` is the canonical namespace for per-value checks and the shared badge renderer.
+
+| Section | Purpose |
+|---------|---------|
+| `checks.badges` | Shared badge position, separator, and separator highlight |
+| `checks.pwned` | Same table as legacy top-level `pwned` |
+| `checks.expiry` | JWT expiry hint settings |
+| `checks.weak_secret` | Offline weak-secret quality hints |
+| `checks.<custom>` | Data-only config for checks registered with `register_check()` |
+
+See [[Weak Secret Check]], [[JWT Expiry Hints]], [[Have I Been Pwned]], and [[Custom Check API]].
+
 ## See Also
 
 - [[Project Config]] — Repo-level configuration
 - [[Buffer Local Config]] — Per-buffer overrides
 - [[Custom Patterns]] — Define patterns for unsupported file types
+- [[Workspace Audit]] — Redacted workspace scanning
+- [[Rule Based Policy]] — Declarative masking policy

@@ -39,7 +39,7 @@ camouflage.nvim automatically masks values in [Snacks.nvim](https://github.com/f
 
 ### Supported Events
 
-The integration listens on `WinNew`, `BufWinEnter`, `WinEnter`, and `CursorMoved` events to catch all preview scenarios.
+The integration starts tracking when Snacks picker input/list buffers appear (`FileType` events for `snacks_picker_input` and `snacks_picker_list`). While at least one picker session is open, `BufWinEnter`, `WinEnter`, and `CursorMoved` schedule lightweight preview scans. Outside active picker sessions there is no steady-state cursor-move work.
 
 ## nvim-cmp
 

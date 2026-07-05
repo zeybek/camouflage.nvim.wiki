@@ -151,12 +151,12 @@ require('camouflage').setup({
 Requirements:
 - Neovim 0.10+ (`vim.system()` is needed)
 - `curl` in PATH
-- `sha1sum` or `openssl` in PATH
+
+SHA-1 hashing is bundled and runs in-process, so `sha1sum` or `openssl` is not required.
 
 ### Verify from the command line
 
 ```bash
-echo -n "password" | sha1sum
 curl https://api.pwnedpasswords.com/range/5BAA6
 ```
 

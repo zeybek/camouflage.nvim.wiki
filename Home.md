@@ -16,6 +16,10 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - **4 masking styles**: `stars`, `dotted`, `text`, `scramble`
 - **Reveal & Yank**: Temporarily reveal or copy masked values
 - **Follow Cursor Mode**: Auto-reveal the current line as you navigate
+- **Workspace Audit**: Scan supported files into quickfix or location-list without exposing plaintext
+- **Rule-Based Policy**: Data-only ignore and force-mask rules for paths, parsers, keys, metadata, and safe value shapes
+- **Weak Secret Check**: Offline badges for defaults, placeholders, short values, repeated values, and low-entropy tokens
+- **Custom Check API**: Register trusted Lua checks that render through the shared badge pipeline
 - **Have I Been Pwned**: Check passwords against the breach database
 - **JWT Expiry Hints**: Decode `exp` claim and show `[expires in 2h]` badges
 - **Telescope & Snacks.nvim**: Mask values in preview buffers
@@ -49,15 +53,19 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 ### Usage
 - [[Commands and Keymaps]] — All commands and suggested keybindings
 - [[Supported File Formats]] — Complete list of supported file types
+- [[Security Model]] — What visual masking does and does not protect
+- [[Workspace Audit]] — Redacted workspace scanning into quickfix or location-list
 - [[Custom Patterns]] — Define patterns for unsupported file types
 - [[Custom Parsers]] — Register your own parsers via the public API
 
 ### Configuration
 - [[Configuration]] — Full configuration reference
 - [[Project Config]] — Repo-level `.camouflage.yaml` configuration
+- [[Rule Based Policy]] — Data-only masking policy for ignore and force-mask rules
 - [[Buffer Local Config]] — Per-buffer overrides
 
 ### Features
+- [[Weak Secret Check]] — Offline quality hints for weak or placeholder secrets
 - [[Have I Been Pwned]] — Password breach checking integration
 - [[JWT Expiry Hints]] — Decode JWT `exp` claim and show inline expiry badges
 - [[Integrations]] — Telescope, Snacks.nvim, nvim-cmp, Lualine
@@ -65,6 +73,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 
 ### Developer
 - [[API]] — Lua API reference
+- [[Custom Check API]] — Trusted sync and async Lua checks
 - [[Events and Hooks]] — Event system for extending functionality
 - [[Architecture]] — Internal architecture and code flow
 

@@ -62,7 +62,7 @@ The current plugin version string.
 
 ```lua
 print(require('camouflage').version)
--- "0.7.0"
+-- "0.11.0"
 ```
 
 ## Reveal API
@@ -120,11 +120,11 @@ require('camouflage').stop_follow_cursor()
 
 ### `toggle_follow_cursor(opts?)`
 
-Toggle follow cursor mode. When `opts.force_off = true`, forces the mode off.
+Toggle follow cursor mode. When `opts.force_disable = true`, forces the mode off.
 
 ```lua
 require('camouflage').toggle_follow_cursor()
-require('camouflage').toggle_follow_cursor({ force_off = true })
+require('camouflage').toggle_follow_cursor({ force_disable = true })
 ```
 
 ### `is_follow_cursor_enabled()`
@@ -156,7 +156,7 @@ require('camouflage').yank.yank_with_picker()
 
 ## Have I Been Pwned API
 
-> Requires Neovim 0.10+, `curl`, and `sha1sum` or `openssl`.
+> Requires Neovim 0.10+ and `curl`. SHA-1 hashing is done in-process with the bundled pure-Lua implementation.
 
 ### `pwned_check()`
 
@@ -198,6 +198,132 @@ Check if the HIBP feature is available (Neovim 0.10+, required tools installed).
 local available = require('camouflage').pwned_is_available()
 -- Returns: boolean
 ```
+
+## Parser API
+
+### `register_parser(spec)`
+
+Register a custom parser. Runtime registrations that include `file_patterns` refresh automatic masking immediately.
+
+```lua
+require('camouflage').register_parser({
+  name = 'my_format',
+  filetypes = { 'myft' },
+  file_patterns = { '*.myft' },
+  priority = 60,
+  parser = {
+    parse = function(content, bufnr)
+      return {
+        {
+          key = 'token',
+          value = 'abc123',
+          start_index = 12,
+          end_index = 18,
+          line_number = 0,
+          is_nested = false,
+          is_commented = false,
+        },
+      }
+    end,
+  },
+})
+```
+
+### `register_pattern(spec)`
+
+Register a simple Lua-pattern parser.
+
+```lua
+require('camouflage').register_pattern({
+  name = 'kdl_tokens',
+  file_patterns = { '*.kdl' },
+  pattern = '(%w+)%s+"([^"]+)"',
+  key_capture = 1,
+  value_capture = 2,
+})
+```
+
+### `unregister_parser(name)`
+
+Remove a parser by name. Built-in parsers can also be unregistered.
+
+```lua
+require('camouflage').unregister_parser('json')
+```
+
+### `list_parsers()` / `get_parser(name)`
+
+Inspect the parser registry.
+
+```lua
+local parsers = require('camouflage').list_parsers()
+local json = require('camouflage').get_parser('json')
+```
+
+See [[Custom Parsers]] for parser spec details.
+
+## Custom Check API
+
+### `register_check(spec)`
+
+Register a trusted Lua check that runs for parsed variables that survive policy and hooks.
+
+```lua
+require('camouflage').register_check({
+  name = 'local_policy',
+  priority = 60,
+  run = function(ctx)
+    if ctx.var.key:match('TOKEN') and ctx.var.value == 'changeme' then
+      return {
+        severity = 'warning',
+        text = '[policy]',
+        hl_group = 'DiagnosticWarn',
+        data = { reason = 'placeholder', key = ctx.var.key },
+      }
+    end
+  end,
+})
+```
+
+### `unregister_check(name)`
+
+Remove a registered check and clear its rendered results from loaded buffers.
+
+```lua
+require('camouflage').unregister_check('local_policy')
+```
+
+### `list_checks()` / `get_check(name)`
+
+Inspect registered checks.
+
+```lua
+local checks = require('camouflage').list_checks()
+local check = require('camouflage').get_check('local_policy')
+```
+
+See [[Custom Check API]] for sync/async checks, result validation, and privacy rules.
+
+## Workspace Audit API
+
+The audit module is available for advanced use:
+
+```lua
+local audit = require('camouflage.audit')
+
+local result = audit.run({
+  path = vim.fn.getcwd(),
+})
+
+audit.set_list(result, {
+  destination = 'quickfix',
+  open = true,
+})
+```
+
+`result.findings` contains redacted metadata only. It does not include plaintext values.
+
+See [[Workspace Audit]] for result shape and async usage.
 
 ## Event API
 
@@ -313,5 +439,8 @@ Variables detected by parsers have this structure:
 ## See Also
 
 - [[Events and Hooks]] — Full event reference
+- [[Custom Parsers]] — Parser registration details
+- [[Custom Check API]] — Check registration details
+- [[Workspace Audit]] — Audit module usage
 - [[Configuration]] — Configuration options
 - [[Architecture]] — Internal code flow

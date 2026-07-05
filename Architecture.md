@@ -15,6 +15,10 @@ lua/camouflage/
 ├── hooks.lua                 # Event system
 ├── reveal.lua                # Reveal & follow cursor
 ├── yank.lua                  # Yank/copy values
+├── audit.lua                 # Redacted workspace audit engine
+├── policy.lua                # Data-only masking policy evaluator
+├── position.lua              # Byte offset to line/column helpers
+├── offsets.lua               # Offset helpers used by parsers
 ├── styles.lua                # Masking style generators
 ├── treesitter.lua            # TreeSitter utilities
 ├── log.lua                   # Logging
@@ -34,6 +38,16 @@ lua/camouflage/
 │   ├── http.lua              # HTTP parser
 │   ├── hcl.lua               # HCL/Terraform parser
 │   └── dockerfile.lua        # Dockerfile parser
+├── checks/
+│   ├── init.lua              # Check aggregator
+│   ├── store.lua             # Per-buffer, per-line check result store
+│   ├── badges.lua            # Shared badge renderer
+│   ├── registry.lua          # Public custom check registry
+│   ├── weak_secret.lua       # Offline weak-secret quality check
+│   └── expiry/
+│       ├── init.lua          # JWT expiry hint check
+│       ├── jwt.lua           # JWT parsing
+│       └── base64url.lua     # Pure-Lua base64url decoder
 ├── pwned/
 │   ├── init.lua              # HIBP orchestrator
 │   ├── api.lua               # API client
@@ -66,6 +80,8 @@ require('camouflage').setup(opts)
     ├─ parsers.setup()                     — Register all built-in parsers
     ├─ commands.setup()                    — Register user commands
     ├─ pwned.setup()                       — Setup HIBP highlights
+    ├─ checks.expiry.setup()               — Setup JWT expiry hints
+    ├─ checks.weak_secret.setup()          — Setup offline weak-secret check
     ├─ project_config_watch.setup()        — Start file watcher
     │
     └─ If reveal.follow_cursor == true:
@@ -88,9 +104,9 @@ core.apply_decorations(bufnr)
     ├─ Get buffer content (nvim_buf_get_lines)
     │
     ├─ parsers.find_parser_for_file(filename)
-    │   ├── Match filename against registered patterns
-    │   ├── Check built-in parsers first
-    │   └── Fall back to custom_patterns
+    │   ├── Match config.patterns
+    │   ├── Check runtime parser registrations by priority
+    │   └── Fall back to config.custom_patterns
     │
     ├─ HOOK: emit('before_decorate', bufnr, filename)
     │   └── If any listener returns false → abort
@@ -103,12 +119,22 @@ core.apply_decorations(bufnr)
     │   │   └── Return ParsedVariable[]
     │   └── Fall back to regex parsing
     │
-    ├─ For each variable:
+    ├─ policy.filter_variables(...)
+    │   ├── Apply terminal_path_ignores
+    │   ├── Apply ordered ignore/mask rules
+    │   └── Attach redacted policy metadata and stats
+    │
+    ├─ For each policy-surviving variable:
     │   ├── HOOK: emit('variable_detected', bufnr, var)
+    │   │   ├── Built-in local checks such as weak_secret and expiry subscribe here
     │   │   └── If returns false → skip this variable
     │   └── Add to filtered_variables
     │
     ├─ state.set_variables(bufnr, filtered_variables)
+    ├─ checks.registry.run(...)
+    │   ├── Run enabled public custom checks
+    │   ├── Validate and redact check results
+    │   └── Publish badges through checks.store/checks.badges
     ├─ Compute line offsets (for O(1) position lookup)
     │
     ├─ For each filtered variable:
@@ -143,7 +169,13 @@ All extmarks use a single namespace (`camouflage`) created in `state.lua`. This 
 
 ### Parser Priority
 
-Built-in parsers always take priority over custom patterns. Within built-in parsers, matching is done by file extension/glob pattern. The first matching parser wins.
+Parser selection follows this order:
+
+1. `config.patterns`, including the built-in defaults
+2. Runtime parser registrations with `filetypes` or `file_patterns`, sorted by priority
+3. `config.custom_patterns`
+
+Runtime registrations can override other runtime entries by priority. `:CamouflageParsers` shows the live registry.
 
 ### TreeSitter with Regex Fallback
 
@@ -162,6 +194,14 @@ defaults ← setup() ← .camouflage.yaml ← vim.b.camouflage_*
 ```
 
 Buffer-local variables are checked at decoration time, not at merge time, allowing dynamic per-buffer overrides.
+
+### Policy Before Hooks and Checks
+
+Policy runs after parsing and before `variable_detected` hooks. Hooks and registered checks only see variables that survived policy. This keeps ignore rules consistent across live masking and workspace audit.
+
+### Shared Check Badges
+
+HIBP, weak-secret, JWT expiry, and custom checks all write `CheckResult` entries into `checks.store`. `checks.badges` composes one badge extmark per line, sorted by check name order (`pwned`, `weak_secret`, `expiry`, then custom checks alphabetically). The highest-severity result owns the sign column and whole-line highlight.
 
 ## State Management
 
@@ -185,6 +225,8 @@ State is stored in `state.buffers[bufnr]` and cleaned up on `BufDelete`.
 - `hooks.listeners` — Registered event listeners
 - `pwned.cache` — In-memory HIBP result cache
 - `reveal.state` — Follow cursor and reveal state
+- `checks.store` — Per-buffer check badge results
+- `checks.registry` — Runtime public check registrations
 
 ## See Also
 

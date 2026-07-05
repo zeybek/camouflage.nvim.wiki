@@ -97,9 +97,64 @@ integrations:
   telescope: true
   cmp:
     disable_in_masked: true
+
+# Workspace audit
+audit:
+  ignore_patterns: ['.git', '.git/**', 'node_modules', 'node_modules/**']
+  max_files_per_chunk: 50
+  destination: quickfix        # quickfix | loclist
+  open: true
+  notify: true
+
+# Rule-based masking policy
+policy:
+  enabled: true
+  default_action: mask         # mask | ignore
+  terminal_path_ignores:
+    - .git/**
+    - node_modules/**
+  rules:
+    - id: ignore-debug-flags
+      action: ignore
+      key: ['^DEBUG$', '^PORT$']
+      parser: [env, json, yaml]
+    - id: force-client-secrets
+      action: mask
+      allow_force: true
+      key:
+        - client[_%.%-]?secret
+        - private[_%.%-]?key
+
+# Shared check configuration
+checks:
+  badges:
+    position: right_align      # right_align | eol | inline
+    separator: ' '
+    separator_hl: Comment
+  expiry:
+    enabled: true
+    show_threshold_seconds: 86400
+    warn_threshold_seconds: 3600
+    show_provider: true
+    refresh:
+      auto_interval: 60
+  weak_secret:
+    enabled: true
+    min_length: 8
+    min_sensitive_length: 12
+    entropy_threshold: 3.0
+    ignored_key_patterns: []
+    ignored_value_patterns: []
+
+# Custom registered checks can also read data-only options here.
+# This does not register executable Lua code.
+# checks:
+#   local_policy:
+#     enabled: false
+#     label: team
 ```
 
-> **Note:** The `project_config` section itself cannot be set in the project config (to avoid self-referencing loops).
+> **Note:** The `project_config` section itself cannot be set in the project config (to avoid self-referencing loops). Runtime Lua functions also cannot be loaded from project config; custom check entries under `checks.<name>` are data only.
 
 ## Merge Precedence
 
@@ -136,6 +191,20 @@ The project config is validated against `config.defaults`:
 
 Validation errors are shown as notifications when `project_config.notify = true` (default).
 
+## Security Mode
+
+Project config files are data-only and sanitized by default. If you open untrusted repositories and want Neovim's trust gate, enable secure loading in your personal setup:
+
+```lua
+require('camouflage').setup({
+  project_config = {
+    secure = true,
+  },
+})
+```
+
+With `secure = true`, camouflage reads the project file through `vim.secure.read`. A never-trusted project config is not applied until you view it and run `:trust`.
+
 ## File Watcher
 
 camouflage.nvim can watch for changes to `.camouflage.yaml` and reload automatically.
@@ -148,6 +217,7 @@ require('camouflage').setup({
     enabled = true,              -- Enable repo config loading
     filename = '.camouflage.yaml',
     notify = true,               -- Show warnings for parse/validation issues
+    secure = false,               -- Gate project config behind vim.secure/:trust
     watch_enabled = true,        -- Watch for runtime changes
     watch_backend = 'auto',      -- 'auto' | 'autocmd' | 'fs' | 'both'
     watch_debounce_ms = 200,     -- Debounce for change events
@@ -191,3 +261,6 @@ Add this comment at the top of your `.camouflage.yaml` for IDE support:
 
 - [[Configuration]] — Full configuration reference
 - [[Buffer Local Config]] — Per-buffer overrides (layer 4)
+- [[Workspace Audit]] — `audit` configuration
+- [[Rule Based Policy]] — `policy` configuration
+- [[Weak Secret Check]] — `checks.weak_secret` configuration

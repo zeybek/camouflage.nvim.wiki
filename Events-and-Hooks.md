@@ -64,11 +64,15 @@ vim.api.nvim_create_autocmd('User', {
   pattern = 'CamouflageAfterDecorate',
   callback = function(args)
     local bufnr = args.data.bufnr
+    local filename = args.data.filename
     local variables = args.data.variables
+    -- variables are redacted: value is omitted, value_length is included
     -- ...
   end,
 })
 ```
+
+In-process Lua hooks (`setup({ hooks = ... })`, `on()`, `once()`) receive the normal `ParsedVariable` table, including plaintext `var.value`. Public `User` autocmd payloads are redacted and omit plaintext values.
 
 ## Available Events
 
@@ -108,8 +112,10 @@ vim.api.nvim_create_autocmd('User', {
 | Autocmd Pattern | Data | Description |
 |----------------|------|-------------|
 | `CamouflageBeforeDecorate` | `{bufnr, filename}` | Before decoration |
-| `CamouflageAfterDecorate` | `{bufnr, variables}` | After decoration |
+| `CamouflageAfterDecorate` | `{bufnr, filename, variables}` | After decoration; `variables` omits plaintext and includes `value_length` |
 | `CamouflageConfigChanged` | — | Config changed (triggers refresh) |
+
+There is intentionally no public `User` autocmd for `variable_detected`; it is too frequent and would expose plaintext values through autocmd data.
 
 ## Use Cases
 

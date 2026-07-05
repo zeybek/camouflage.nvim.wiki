@@ -6,7 +6,8 @@ camouflage.nvim can check your masked passwords against the [Have I Been Pwned](
 
 - **Neovim 0.10+** (uses `vim.system()` for async execution)
 - **curl** — for API requests
-- **sha1sum** or **openssl** — for SHA-1 hashing
+
+SHA-1 hashing is done in-process with camouflage's bundled pure-Lua implementation. No `sha1sum`, `openssl`, or shell hashing command is required.
 
 ## How It Works
 
@@ -37,22 +38,26 @@ Password → SHA-1 hash → Split: prefix (5 chars) + suffix (35 chars)
 
 ```lua
 require('camouflage').setup({
-  pwned = {
-    enabled = true,               -- Feature toggle
-    auto_check = true,            -- Check on BufEnter
-    check_on_save = true,         -- Check when saving file
-    check_on_change = true,       -- Check on text changes (debounced)
-    show_sign = true,             -- Show sign column indicator
-    show_virtual_text = true,     -- Show virtual text with breach count
-    show_line_highlight = true,   -- Highlight the entire line
-    sign_text = '!',              -- Sign icon
-    sign_hl = 'DiagnosticWarn',   -- Sign highlight group
-    virtual_text_format = 'PWNED (%s)',   -- Virtual text format (%s = count)
-    virtual_text_hl = 'DiagnosticWarn',   -- Virtual text highlight
-    line_hl = 'CamouflagePwned',          -- Line highlight group
+  checks = {
+    pwned = {
+      enabled = true,               -- Feature toggle
+      auto_check = true,            -- Check on BufEnter
+      check_on_save = true,         -- Check when saving file
+      check_on_change = true,       -- Check on text changes (debounced)
+      show_sign = true,             -- Show sign column indicator
+      show_virtual_text = true,     -- Show virtual text with breach count
+      show_line_highlight = true,   -- Highlight the entire line
+      sign_text = '!',              -- Sign icon
+      sign_hl = 'DiagnosticWarn',   -- Sign highlight group
+      virtual_text_format = 'PWNED (%s)',   -- Virtual text format (%s = count)
+      virtual_text_hl = 'DiagnosticWarn',   -- Virtual text highlight
+      line_hl = 'CamouflagePwned',          -- Line highlight group
+    },
   },
 })
 ```
+
+The legacy top-level `pwned = { ... }` key is still supported and is mirrored into `checks.pwned`.
 
 ### Configuration Options
 
@@ -128,8 +133,10 @@ To disable the feature entirely:
 
 ```lua
 require('camouflage').setup({
-  pwned = {
-    enabled = false,
+  checks = {
+    pwned = {
+      enabled = false,
+    },
   },
 })
 ```
@@ -138,11 +145,13 @@ To disable only auto-checking (manual only):
 
 ```lua
 require('camouflage').setup({
-  pwned = {
-    enabled = true,
-    auto_check = false,
-    check_on_save = false,
-    check_on_change = false,
+  checks = {
+    pwned = {
+      enabled = true,
+      auto_check = false,
+      check_on_save = false,
+      check_on_change = false,
+    },
   },
 })
 ```
@@ -151,3 +160,4 @@ require('camouflage').setup({
 
 - [[Commands and Keymaps]] — HIBP commands and suggested keybindings
 - [[Configuration]] — Full configuration reference
+- [[Weak Secret Check]] — offline local weak-secret hints

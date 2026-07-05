@@ -137,5 +137,8 @@ require('camouflage').setup({
 
 - [[Configuration]] — Explore all available options
 - [[Commands and Keymaps]] — Set up keybindings
+- [[Security Model]] — Understand what visual masking does and does not protect
 - [[Supported File Formats]] — See all supported file types
+- [[Workspace Audit]] — Scan a repository without exposing plaintext values
+- [[Rule Based Policy]] — Ignore noisy values or force-mask important keys
 - [[Integrations]] — Configure Telescope, Lualine, etc.

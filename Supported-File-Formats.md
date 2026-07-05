@@ -171,4 +171,4 @@ Install TreeSitter parsers with:
 
 ## Unsupported Formats
 
-For file types not covered by built-in parsers, see [[Custom Patterns]] to define your own detection patterns.
+For file types not covered by built-in parsers, use [[Custom Patterns]] for simple config-only Lua patterns or [[Custom Parsers]] for reusable runtime parser registration.

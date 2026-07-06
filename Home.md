@@ -55,7 +55,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - [[Supported File Formats]] — Complete list of supported file types
 - [[Security Model]] — What visual masking does and does not protect
 - [[Workspace Audit]] — Redacted workspace scanning into quickfix or location-list
-- [[Custom Patterns]] — Define patterns for unsupported file types
+- [[Custom Patterns]] — Opt-in patterns for unsupported file types such as `*.myconfig`
 - [[Custom Parsers]] — Register your own parsers via the public API
 
 ### Configuration

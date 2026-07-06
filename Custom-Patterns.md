@@ -3,6 +3,7 @@
 For file types not supported by the built-in parsers, you can define custom detection patterns using Lua patterns.
 
 > **Note:** `config.patterns` and runtime parsers take priority over custom patterns. If a file already matches a configured parser (for example `.json` or `.env`) or a parser registered with `register_parser`, the custom pattern will not be used for that file.
+> Custom patterns are opt-in for unsupported filenames; for example, `*.myconfig` files are ignored until a matching `custom_patterns` entry is configured.
 
 ## Basic Usage
 
@@ -11,7 +12,7 @@ require('camouflage').setup({
   custom_patterns = {
     {
       file_pattern = { '*.myconfig' },   -- Glob pattern(s) for file matching
-      pattern = '@([%w_]+)%s*=%s*(.+)',   -- Lua pattern with capture groups
+      pattern = '^%s*@([%w_]+)%s*=%s*(.+)', -- Lua pattern with capture groups
       key_capture = 1,                    -- Capture group for key (optional)
       value_capture = 2,                  -- Capture group for value (required)
     },
@@ -36,7 +37,7 @@ require('camouflage').setup({
 -- Matches: @variable = value
 {
   file_pattern = '*.myconfig',
-  pattern = '@([%w_]+)%s*=%s*(.+)',
+  pattern = '^%s*@([%w_]+)%s*=%s*(.+)',
   key_capture = 1,
   value_capture = 2,
 }

@@ -37,6 +37,17 @@ make: *************
 
 Note the last line. `make: build=release` has the shape of an assignment, so the key filter is what keeps build output readable, not the shape.
 
+A comment marker or a shell `export` in front of the key is read past, so `# OLD_API_KEY=...` and `export GITHUB_TOKEN=...` go through the same list as a bare key.
+
+## Values that carry their own credentials
+
+`DATABASE_URL` is not a sensitive key and should not become one, or every `API_URL=` line in build output starts getting stars. The password is in the value, though, so a value of the shape `scheme://user:pass@host` is covered whatever its key is called:
+
+```text
+DATABASE_URL=**********************************
+API_URL=https://api.example.com/v1
+```
+
 ## Choosing the keys yourself
 
 `key_patterns` replaces the sensitive list entirely. They are Lua patterns, matched against the lower-cased key:
@@ -75,7 +86,7 @@ Masks are produced while the screen is drawn, for the rows on screen only, so sc
 
 ## Limits
 
-- only lines that look like `KEY=value`, `key: value` or `ENV KEY value` are considered
+- only lines that look like `KEY=value`, `key: value` or `ENV KEY value` are considered, with an optional comment marker or `export` in front
 - a value printed on its own line, or wrapped across lines, has nothing to match
 - the terminal's own text is untouched: copying from it still copies the real output
 

@@ -113,7 +113,7 @@ In-process Lua hooks (`setup({ hooks = ... })`, `on()`, `once()`) receive the no
 |----------------|------|-------------|
 | `CamouflageBeforeDecorate` | `{bufnr, filename}` | Before decoration |
 | `CamouflageAfterDecorate` | `{bufnr, filename, variables}` | After decoration; `variables` omits plaintext and includes `value_length` |
-| `CamouflageConfigChanged` | — | Config changed (triggers refresh) |
+| `CamouflageConfigChanged` | — | Not fired by camouflage. Fire it yourself (`:doautocmd User CamouflageConfigChanged`) to make it re-apply masks everywhere |
 
 There is intentionally no public `User` autocmd for `variable_detected`; it is too frequent and would expose plaintext values through autocmd data.
 

@@ -75,6 +75,7 @@ The legacy top-level `pwned = { ... }` key is still supported and is mirrored in
 | `virtual_text_format` | `string` | `'PWNED (%s)'` | Format string for virtual text |
 | `virtual_text_hl` | `string` | `'DiagnosticWarn'` | Highlight group for virtual text |
 | `line_hl` | `string` | `'CamouflagePwned'` | Highlight group for line background |
+| `virtual_text_prefix` | `string` | `nil` | Deprecated. Read only when `virtual_text_format` is unset, as `prefix .. '%s exposures'` |
 
 ## Commands
 

@@ -316,7 +316,7 @@ camouflage.nvim defines the following highlight groups:
 
 | Group | Default | Purpose |
 |-------|---------|---------|
-| `CamouflageMask` | Links to `Comment` | Masked values (when `colors` is set) |
+| `CamouflageMask` | Built from `colors` | Masked values when `colors` is set, otherwise `highlight_group` is used |
 | `CamouflageRevealed` | `fg=#1a1b26 bg=#e0af68 bold` | Revealed values (yellow background) |
 | `CamouflagePwned` | `bg=#3d1f1f` | Pwned password lines |
 | `CamouflagePwnedSign` | `fg=#ff6b6b bold` | Pwned sign column |

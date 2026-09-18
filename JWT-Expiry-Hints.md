@@ -54,6 +54,9 @@ require('camouflage').setup({
       warn_threshold_seconds = 3600,
       show_provider = true,            -- include name from `iss` claim
       refresh = {
+        on_buf_enter = true,           -- re-render when a buffer is entered
+        on_save = true,                -- re-render after the file is written
+        on_change = true,              -- re-render after text changes
         auto_interval = 60,            -- background re-render seconds, 0 disables
       },
       hl_valid = 'Comment',
@@ -72,6 +75,9 @@ require('camouflage').setup({
 | `show_threshold_seconds` | `integer` | `86400` | Only show badge when remaining time is below this |
 | `warn_threshold_seconds` | `integer` | `3600` | Switch badge to warning color when below this |
 | `show_provider` | `boolean` | `true` | Prefix badge with provider name detected from `iss` |
+| `refresh.on_buf_enter` | `boolean` | `true` | Re-render badges when the buffer is entered |
+| `refresh.on_save` | `boolean` | `true` | Re-render badges after the file is written |
+| `refresh.on_change` | `boolean` | `true` | Re-render badges after text changes |
 | `refresh.auto_interval` | `integer` | `60` | Background timer seconds; `0` disables |
 | `hl_valid` | `string` | `'Comment'` | Highlight when token is valid but within show threshold |
 | `hl_warning` | `string` | `'DiagnosticWarn'` | Highlight when within warn threshold |
@@ -109,6 +115,10 @@ When `show_provider = true`, the `iss` claim is matched against this list. Unkno
 | `:CamouflageExpiryToggle` | Toggle the expiry check on/off at runtime |
 
 The hook system handles re-detection on every edit, and the background timer keeps badge text fresh, so no manual "check" or "refresh" command is needed.
+
+Decoding a token is done once per value and kept while the value and the config
+stay the same, so a re-render is only the arithmetic for the time left. The
+badge never goes stale from that.
 
 ## How it Composes with Pwned
 

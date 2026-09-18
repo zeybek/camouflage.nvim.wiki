@@ -28,6 +28,23 @@ require('camouflage').setup({
     italic = false,
   },
 
+  -- Which files each parser handles. Replacing this list replaces the
+  -- built-in mapping; see [[Custom Patterns]] to add to it instead.
+  patterns = {
+    { file_pattern = { '.env*', '*.env', '.envrc' }, parser = 'env' },
+    { file_pattern = { '*.sh' }, parser = 'env' },
+    { file_pattern = { '*.json', '*.jsonc' }, parser = 'json' },
+    { file_pattern = { '*.yaml', '*.yml' }, parser = 'yaml' },
+    { file_pattern = { '*.toml' }, parser = 'toml' },
+    { file_pattern = { '*.properties', '*.ini', '*.conf', 'credentials' }, parser = 'properties' },
+    { file_pattern = { '.netrc', '_netrc' }, parser = 'netrc' },
+    { file_pattern = { '*.xml' }, parser = 'xml' },
+    { file_pattern = { '*.http' }, parser = 'http' },
+    { file_pattern = { '*.tf', '*.tfvars', '*.hcl' }, parser = 'hcl' },
+    { file_pattern = { 'Dockerfile', 'Dockerfile.*', '*.dockerfile',
+                       'Containerfile', 'Containerfile.*' }, parser = 'dockerfile' },
+  },
+
   -- Parser settings
   parsers = {
     include_commented = true,      -- Include commented lines (all parsers)
@@ -50,10 +67,25 @@ require('camouflage').setup({
 
   -- Integrations
   integrations = {
-    telescope = true,              -- Mask values in Telescope preview
+    telescope = true,              -- Mask values in Telescope previews
+    picker_results = true,         -- Mask matched lines in picker result rows
+    quickfix = true,               -- Mask matched lines in quickfix/location lists
+    diff = true,                   -- Mask values in diff and commit buffers
+    fzf = true,                    -- Mask fzf-lua previews
+    mini_pick = true,              -- Mask mini.pick previews
     cmp = {
-      disable_in_masked = true,    -- Disable completion in masked buffers
+      disable_in_masked = true,    -- Disable nvim-cmp in masked buffers
     },
+    blink = {
+      disable_in_masked = true,    -- Disable blink.cmp in masked buffers
+    },
+  },
+
+  -- Terminal output (opt in)
+  terminal = {
+    enabled = false,               -- Mask KEY=value output in :terminal buffers
+    keys = 'sensitive',            -- 'sensitive' | 'all'
+    -- key_patterns = { 'password', 'token' },  -- replaces the sensitive list
   },
 
   -- Reveal settings
@@ -210,8 +242,26 @@ require('camouflage').setup({
 | `enabled` | `boolean` | `true` | Enable or disable the plugin globally |
 | `debug` | `boolean` | `false` | Enable verbose debug logging (view with `:messages`) |
 | `auto_enable` | `boolean` | `true` | Automatically mask values when opening supported files |
-| `debounce_ms` | `number` | `150` | Delay (ms) before re-applying masks after text changes. Set to `0` for instant masking |
+| `debounce_ms` | `number` | `150` | Delay (ms) before the buffer is re-parsed after a change. Edited rows do not wait for it, see below |
 | `max_lines` | `number` | `5000` | Skip masking for files larger than this many lines (performance guard) |
+
+### What `debounce_ms` does
+
+An edit is masked twice. The changed rows are covered while the change is
+applied, before Neovim redraws, from a line-level match. Then the full re-parse
+runs, `debounce_ms` after you stop typing, and replaces those provisional masks
+with the exact ones.
+
+So the delay is not how long a value stays readable, it is how long the exact
+result takes. It still matters for three things:
+
+- a value your [[Rule Based Policy]] or hooks exclude stays covered until the re-parse
+- a new line in the middle of a multi-line value, or a `.netrc` line of bare
+  tokens, has no separator to match, so it waits for the re-parse
+- badges ([[Weak Secret Check]], [[JWT Expiry Hints]]) appear with the re-parse
+
+`0` re-parses on the next event loop tick, which costs more on large files and
+no longer buys you anything in terms of exposure.
 
 ## Appearance Options
 
@@ -273,6 +323,56 @@ You can override these in your colorscheme:
 ```lua
 vim.api.nvim_set_hl(0, 'CamouflageRevealed', { fg = '#000000', bg = '#ffcc00', bold = true })
 ```
+
+## File Patterns
+
+`patterns` maps file globs to parsers. Setting it in `setup()` replaces the
+built-in list rather than extending it, so a partial list turns masking off for
+every format you left out.
+
+To handle an extra format, use `custom_patterns` ([[Custom Patterns]]) or
+register a parser ([[Custom Parsers]]). Both leave the built-in mapping alone.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `file_pattern` | `string \| string[]` | Basename globs, matched against the file name |
+| `parser` | `string` | Name of a registered parser |
+
+See [[Supported File Formats]] for the full built-in list.
+
+## Integration Options
+
+`integrations` decides where masking applies beyond the file buffer itself.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `telescope` | `boolean` | `true` | Mask Telescope preview buffers |
+| `picker_results` | `boolean` | `true` | Mask the matched line in picker result rows (Telescope, Snacks) |
+| `quickfix` | `boolean` | `true` | Mask the matched line in quickfix and location list rows |
+| `diff` | `boolean` | `true` | Mask values in diff, gitcommit and git buffers |
+| `fzf` | `boolean` | `true` | Mask fzf-lua previews |
+| `mini_pick` | `boolean` | `true` | Mask mini.pick previews |
+| `cmp.disable_in_masked` | `boolean` | `true` | Turn nvim-cmp off in masked buffers |
+| `blink.disable_in_masked` | `boolean` | `true` | Turn blink.cmp off in masked buffers |
+
+Snacks.nvim previews are masked whenever Snacks is installed and need no option.
+oil.nvim needs none either: its preview opens a normal buffer, which the usual
+path masks. See [[Integrations]].
+
+## Terminal Options
+
+`terminal` masks values printed by commands inside `:terminal` buffers. It is
+off by default, because terminal output has no file behind it, so there is no
+parser and no key structure, only the shape of a line.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `enabled` | `boolean` | `false` | Mask values in terminal buffers |
+| `keys` | `'sensitive' \| 'all'` | `'sensitive'` | Which keys count: the weak-check's sensitive list, or every `KEY=value` |
+| `key_patterns` | `string[]` | `nil` | Lua patterns that replace the sensitive list entirely |
+
+`vim.b.camouflage_terminal = false` turns it off for a single terminal. See
+[[Terminal Masking]].
 
 ## Configuration Layers
 

@@ -7,7 +7,7 @@ camouflage.nvim includes 10 built-in parsers covering 17+ file extensions. Each 
 | Format | Extensions | TreeSitter | Nested Keys | Parser |
 |--------|-----------|------------|-------------|--------|
 | Environment | `.env`, `.env.*`, `*.env`, `.envrc`, `*.sh` | No | No | `env` |
-| JSON | `*.json` | Yes (`json`) | Yes | `json` |
+| JSON | `*.json`, `*.jsonc` | Yes (`json`) | Yes | `json` |
 | YAML | `*.yaml`, `*.yml` | Yes (`yaml`) | Yes | `yaml` |
 | TOML | `*.toml` | Yes (`toml`) | Yes (sections) | `toml` |
 | Properties | `*.properties`, `*.ini`, `*.conf`, `credentials` | No | Yes (sections) | `properties` |

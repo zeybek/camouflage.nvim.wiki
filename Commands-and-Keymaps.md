@@ -13,6 +13,25 @@
 | `:CamouflageInit` | Create a `.camouflage.yaml` template in the project root |
 | `:CamouflageInit!` | Overwrite existing `.camouflage.yaml` |
 
+### Presentation Mode
+
+| Command | Description |
+|---------|-------------|
+| `:CamouflagePresent` | Mask everything for a demo: masking on everywhere, reveals dropped and refused, terminal masking on |
+| `:CamouflagePresent!` | Leave presentation mode and put back what was there before |
+
+See [[Presentation Mode]].
+
+### Register Commands
+
+| Command | Description |
+|---------|-------------|
+| `:CamouflageRegisters` | List registers the way `:registers` does, with masked values redacted |
+
+`yy` on a masked line copies the real text, and `:registers` prints it. This
+command prints the same table without those values. The registers themselves are
+untouched.
+
 ### Reveal Commands
 
 | Command | Description |
@@ -71,8 +90,28 @@ The weak-secret check runs locally during masking and writes badges through the 
 | `:CamouflageAudit {path}` | Scan a specific file or directory |
 | `:CamouflageAudit!` | Scan the current project root into the current window's location-list |
 | `:CamouflageAudit! {path}` | Scan a specific path into the current window's location-list |
+| `:CamouflageAudit --json={path}` | Write the findings as JSON instead of opening a list |
+| `:CamouflageAudit --json` | Write the findings as JSON to stdout |
+| `:CamouflageAudit --quit` | Leave Neovim afterwards: exit code 1 when there are findings, 0 when there are none |
 
 Audit output includes file, line, column, parser, key, value length, and policy metadata, but never plaintext values.
+
+For a CI step:
+
+```sh
+nvim --headless -c 'CamouflageAudit --json=audit.json --quit .'
+```
+
+### Health Check
+
+| Command | Description |
+|---------|-------------|
+| `:checkhealth camouflage` | Report why a file is or is not masked |
+
+The report covers whether `setup()` ran, which parser handles the buffer you
+were in and how many values it masks, which TreeSitter grammars are installed,
+the project config that was found and whether it is trusted, which checks run,
+and the integrations that were detected. No value is printed.
 
 ### Project Config Commands
 
@@ -92,6 +131,7 @@ vim.keymap.set('n', '<leader>ct', '<cmd>CamouflageToggle<cr>', { desc = 'Toggle 
 vim.keymap.set('n', '<leader>cr', '<cmd>CamouflageReveal<cr>', { desc = 'Reveal Line' })
 vim.keymap.set('n', '<leader>cy', '<cmd>CamouflageYank<cr>', { desc = 'Yank Value' })
 vim.keymap.set('n', '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
+vim.keymap.set('n', '<leader>cP', '<cmd>CamouflagePresent<cr>', { desc = 'Presentation Mode' })
 ```
 
 ### Extended Setup (with HIBP)

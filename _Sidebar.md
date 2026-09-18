@@ -9,6 +9,7 @@
 - [[Commands and Keymaps]]
 - [[Supported File Formats]]
 - [[Security Model]]
+- [[Presentation Mode]]
 - [[Workspace Audit]]
 - [[Custom Patterns]]
 - [[Custom Parsers]]
@@ -24,6 +25,7 @@
 - [[Have I Been Pwned]]
 - [[JWT Expiry Hints]]
 - [[Integrations]]
+- [[Terminal Masking]]
 - [[TreeSitter]]
 
 ### Developer

@@ -13,7 +13,8 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 
 - **17+ file formats** supported out of the box
 - **TreeSitter-powered** parsing for structured files (JSON, YAML, TOML, XML, HTTP, HCL, Dockerfile)
-- **4 masking styles**: `stars`, `dotted`, `text`, `scramble`
+- **5 masking styles**: `stars`, `dotted`, `text`, `scramble`, and `partial` per key through policy rules
+- **Masked while you edit**: typed, put and pasted values are covered before the frame that would show them
 - **Reveal & Yank**: Temporarily reveal or copy masked values
 - **Follow Cursor Mode**: Auto-reveal the current line as you navigate
 - **Workspace Audit**: Scan supported files into quickfix or location-list without exposing plaintext
@@ -22,7 +23,13 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - **Custom Check API**: Register trusted Lua checks that render through the shared badge pipeline
 - **Have I Been Pwned**: Check passwords against the breach database
 - **JWT Expiry Hints**: Decode `exp` claim and show `[expires in 2h]` badges
-- **Telescope & Snacks.nvim**: Mask values in preview buffers
+- **Masked beyond the file**: picker result rows, quickfix and location lists, diffs and `git commit -v`
+- **Presentation mode**: One command that masks everything and refuses reveals while you share your screen
+- **Terminal masking**: Opt-in masking for values printed by commands in `:terminal`
+- **Picker integrations**: Previews and result rows in Telescope, Snacks.nvim, fzf-lua and mini.pick
+- **Completion**: nvim-cmp and blink.cmp turned off in masked buffers
+- **Health check**: `:checkhealth camouflage` says why a file is or is not masked
+- **Audit for CI**: JSON report and an exit code from a headless run
 - **Lualine component**: Show masking status in your statusline
 - **Project config**: Enforce repo-level defaults via `.camouflage.yaml`
 - **Event system**: Hooks for extending functionality
@@ -54,6 +61,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - [[Commands and Keymaps]] — All commands and suggested keybindings
 - [[Supported File Formats]] — Complete list of supported file types
 - [[Security Model]] — What visual masking does and does not protect
+- [[Presentation Mode]] — One command for "I am about to share my screen"
 - [[Workspace Audit]] — Redacted workspace scanning into quickfix or location-list
 - [[Custom Patterns]] — Opt-in patterns for unsupported file types such as `*.myconfig`
 - [[Custom Parsers]] — Register your own parsers via the public API
@@ -68,7 +76,8 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - [[Weak Secret Check]] — Offline quality hints for weak or placeholder secrets
 - [[Have I Been Pwned]] — Password breach checking integration
 - [[JWT Expiry Hints]] — Decode JWT `exp` claim and show inline expiry badges
-- [[Integrations]] — Telescope, Snacks.nvim, nvim-cmp, Lualine
+- [[Integrations]] — Pickers, quickfix, diffs, completion and Lualine
+- [[Terminal Masking]] — Opt-in masking for command output
 - [[TreeSitter]] — TreeSitter queries and customization
 
 ### Developer

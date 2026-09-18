@@ -116,6 +116,25 @@ Enable auto-reveal as you navigate:
 
 The current line's values are revealed automatically, re-masking when you move away.
 
+### 6. Before You Share Your Screen
+
+```vim
+:CamouflagePresent
+```
+
+Masking on everywhere, reveals dropped and refused, terminal masking on.
+`:CamouflagePresent!` puts everything back. See [[Presentation Mode]].
+
+### 7. If Something Is Not Masked
+
+```vim
+:checkhealth camouflage
+```
+
+The report says whether `setup()` ran, which parser handles the buffer you were
+in, how many values it masks, which TreeSitter grammars are installed, and
+whether a project config was found and trusted.
+
 ## Minimal Configuration
 
 The plugin works with zero configuration, but here's a minimal setup with common options:
@@ -123,6 +142,7 @@ The plugin works with zero configuration, but here's a minimal setup with common
 ```lua
 require('camouflage').setup({
   style = 'stars',         -- 'stars' | 'dotted' | 'text' | 'scramble'
+                           -- 'partial' is per key, see [[Rule Based Policy]]
   auto_enable = true,      -- Automatically mask on file open
   reveal = {
     follow_cursor = false, -- Set true to auto-reveal current line
@@ -141,4 +161,6 @@ require('camouflage').setup({
 - [[Supported File Formats]] — See all supported file types
 - [[Workspace Audit]] — Scan a repository without exposing plaintext values
 - [[Rule Based Policy]] — Ignore noisy values or force-mask important keys
-- [[Integrations]] — Configure Telescope, Lualine, etc.
+- [[Integrations]] — Pickers, quickfix, diffs, completion and Lualine
+- [[Presentation Mode]] — One command for a demo
+- [[Terminal Masking]] — Opt-in masking for command output

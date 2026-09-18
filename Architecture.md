@@ -10,6 +10,11 @@ lua/camouflage/
 ├── config.lua                # Configuration management
 ├── state.lua                 # Per-buffer state tracking
 ├── core.lua                  # Core decoration engine
+├── guard.lua                 # Masks changed rows before the redraw
+├── linemask.lua              # Line-level value matching, shared by guard and integrations
+├── present.lua               # Presentation mode
+├── registers.lua             # Redacted :registers listing
+├── health.lua                # :checkhealth camouflage
 ├── autocmds.lua              # Autocommand setup
 ├── commands.lua              # User command registration
 ├── hooks.lua                 # Event system
@@ -25,6 +30,12 @@ lua/camouflage/
 ├── init_command.lua          # :CamouflageInit command
 ├── project_config.lua        # .camouflage.yaml loader
 ├── project_config_watch.lua  # Config file watcher
+├── integrations/
+│   ├── picker.lua            # Masked rows in picker results (Snacks, Telescope)
+│   ├── quickfix.lua          # Masked rows in quickfix and location lists
+│   ├── diff.lua              # Masked values in diff and commit buffers
+│   ├── terminal.lua          # Opt-in masking of terminal output
+│   └── preview.lua           # fzf-lua, mini.pick previews and blink.cmp
 ├── parsers/
 │   ├── init.lua              # Parser registry
 │   ├── custom.lua            # Custom pattern parser
@@ -41,6 +52,7 @@ lua/camouflage/
 ├── checks/
 │   ├── init.lua              # Check aggregator
 │   ├── store.lua             # Per-buffer, per-line check result store
+│   ├── memo.lua              # Per-buffer memo so checks are not redone every pass
 │   ├── badges.lua            # Shared badge renderer
 │   ├── registry.lua          # Public custom check registry
 │   ├── weak_secret.lua       # Offline weak-secret quality check
@@ -150,6 +162,42 @@ core.apply_decorations(bufnr)
     │
     └─ HOOK: emit('after_decorate', bufnr, filtered_variables)
 ```
+
+## Two Layers of Masking
+
+An edit is covered twice, because the parsers need the whole file and the screen
+does not wait for them.
+
+```
+text change
+   │
+   ├─ on_lines (inside the change, before the redraw)
+   │     └─ guard.mask_rows: line-level match on the changed rows only
+   │        ~0.006ms per row, its own namespace
+   │
+   ├─ redraw            ← nothing unmasked has been drawn
+   │
+   └─ TextChanged + debounce_ms
+         └─ core.apply_decorations: parse the file, run policy, hooks and checks,
+            clear the provisional marks and place the exact ones in the same step
+```
+
+The provisional layer can over-mask, a value a policy rule would leave visible
+stays covered until the pass runs, and it never goes the other way.
+
+## Drawing Instead of Storing
+
+Three integrations do not write extmarks into their buffer at all. They register
+a decoration provider and produce ephemeral marks while the screen is drawn:
+
+- quickfix and location lists, whose content is replaced under the window by
+  `:cnewer`, a new grep or another plugin
+- diff and commit buffers, rewritten when a hunk is staged or another commit is
+  shown
+- terminal buffers, where scrollback can be thousands of lines
+
+Only the rows on screen are looked at, and there is no event to hook for
+"the list changed".
 
 ## Key Design Decisions
 

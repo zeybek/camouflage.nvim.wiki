@@ -67,6 +67,46 @@ When policy metadata is attached to a finding, it is redacted:
 }
 ```
 
+## Machine Readable Output
+
+For a CI step or a pre-commit hook, the same records can be written as JSON, with
+an exit code that says whether anything was found:
+
+```sh
+nvim --headless -c 'CamouflageAudit --json=audit.json --quit .'
+```
+
+| Flag | Effect |
+|------|--------|
+| `--json={path}` | Write the report to a file |
+| `--json` | Write the report to stdout |
+| `--quit` | Leave Neovim afterwards: exit 1 with findings, 0 without |
+
+Without either flag the command behaves as before and opens a list.
+
+```json
+{
+  "version": 1,
+  "plugin_version": "0.15.0",
+  "root": "/tmp/demo",
+  "parsers": ["dockerfile", "env", "hcl", "http", "json", "netrc", "properties", "toml", "xml", "yaml"],
+  "stats": { "files_scanned": 2, "findings": 3 },
+  "findings": [
+    {
+      "filename": "/tmp/demo/.env",
+      "lnum": 1, "col": 9, "end_col": 21,
+      "key": "API_KEY", "parser": "env",
+      "value_length": 12,
+      "is_nested": false, "is_commented": false, "is_multiline": false,
+      "policy": { "action": "mask", "reason": "default" }
+    }
+  ],
+  "errors": []
+}
+```
+
+No value appears anywhere in the report, the same rule the list output follows.
+
 ## Lua API
 
 The audit module is available for advanced workflows:
@@ -97,6 +137,17 @@ local handle = require('camouflage.audit').run({
 
 -- Optional cancellation
 handle.cancel()
+```
+
+The report is available directly:
+
+```lua
+local audit = require('camouflage.audit')
+local result = audit.run({ path = vim.fn.getcwd() })
+
+local report = audit.to_report(result)   -- table, ready to encode
+audit.write_report(result, 'audit.json') -- returns ok, err
+audit.write_report(result, '-')          -- stdout
 ```
 
 ## See Also

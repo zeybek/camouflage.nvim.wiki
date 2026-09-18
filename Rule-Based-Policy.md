@@ -144,6 +144,48 @@ policy:
 
 [[Workspace Audit]] applies the same policy and includes redacted policy metadata in each finding.
 
+## How a rule masks
+
+A rule can also say how its values are masked, not only whether they are:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `style` | `string` | `text`, `dotted`, `stars`, `scramble` or `partial` |
+| `mask_char` | `string` | Single character used for the mask |
+| `mask_length` | `integer` | Fixed mask width, which hides the value's length |
+| `show_start` | `integer` | With `partial`: characters kept at the start |
+| `show_end` | `integer` | With `partial`: characters kept at the end |
+
+```yaml
+version: 1
+policy:
+  rules:
+    - id: aws-key-id
+      action: mask
+      key: ['^AWS_ACCESS_KEY_ID$']
+      style: partial
+      show_end: 4
+    - id: fixed-width
+      action: mask
+      key: ['password']
+      mask_char: '#'
+      mask_length: 10
+```
+
+```text
+AWS_ACCESS_KEY_ID=****************MPLE
+AWS_SECRET_ACCESS_KEY=*************
+DB_PASSWORD=##########
+```
+
+These fields are data, a name and a few numbers, so a `.camouflage.yaml` can
+carry them with nothing executable in it. A rule with an invalid style or a
+fractional number is dropped with a warning, and its values are masked the usual
+way.
+
+`partial` reveals what it is asked to reveal. Use it on identifiers, not on
+passwords.
+
 ## See Also
 
 - [[Project Config]] — using policy in `.camouflage.yaml`

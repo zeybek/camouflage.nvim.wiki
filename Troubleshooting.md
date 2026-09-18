@@ -2,6 +2,18 @@
 
 Common issues and their solutions.
 
+## Start With the Health Check
+
+```vim
+:checkhealth camouflage
+```
+
+It answers most of the questions on this page on its own: whether `setup()` ran,
+which parser handles the buffer you were in and how many values it masks, which
+TreeSitter grammars are installed, which project config was found and whether it
+is trusted, which checks run, and which integrations were detected. No value is
+printed in the report.
+
 ## Masking Not Working
 
 ### 1. Check if the plugin is enabled
@@ -88,13 +100,33 @@ Reduce `max_lines`:
 require('camouflage').setup({ max_lines = 1000 })
 ```
 
+If a large file took **seconds** to open, update: that was a bug in the check
+result store fixed in 0.14.1. A 3000-line `.env` went from about 4.7s to about
+50ms.
+
+The other lever is the checks. They run per value, and turning them off roughly
+halves a full pass:
+
+```lua
+require('camouflage').setup({
+  checks = {
+    weak_secret = { enabled = false },
+    expiry = { enabled = false },
+  },
+})
+```
+
 ### Frequent re-decoration on typing
 
-Increase debounce:
+Increase the delay before the re-parse:
 
 ```lua
 require('camouflage').setup({ debounce_ms = 300 })
 ```
+
+This does not leave values on screen for longer: the edited rows are masked
+while the change is applied either way. See [[Configuration]] for what the
+delay does cover.
 
 ### Disable auto-enable
 

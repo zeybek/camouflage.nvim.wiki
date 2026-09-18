@@ -39,6 +39,17 @@ Toggle camouflage on/off.
 require('camouflage').toggle()
 ```
 
+### `is_initialized()`
+
+Whether `setup()` has run. A lazy spec with no `opts` and no `config` leaves the
+plugin loaded but unconfigured, which looks exactly like "nothing is masked".
+
+```lua
+if not require('camouflage').is_initialized() then
+  require('camouflage').setup({})
+end
+```
+
 ### `is_enabled()`
 
 Check if camouflage is currently enabled.
@@ -323,7 +334,46 @@ audit.set_list(result, {
 
 `result.findings` contains redacted metadata only. It does not include plaintext values.
 
-See [[Workspace Audit]] for result shape and async usage.
+For CI, the same records are available as data:
+
+```lua
+local report = audit.to_report(result)      -- table, ready to encode
+audit.write_report(result, 'audit.json')    -- returns ok, err
+audit.write_report(result, '-')             -- stdout
+```
+
+See [[Workspace Audit]] for result shape, the JSON report and async usage.
+
+## Presentation Mode API
+
+```lua
+local present = require('camouflage.present')
+
+present.start()      -- true when it turned on, false when it already was
+present.stop()       -- true when it turned off, false when it already was
+present.toggle()     -- returns the new state
+present.is_active()  -- boolean
+present.status()     -- 'off' or 'on, N masked buffers'
+```
+
+See [[Presentation Mode]].
+
+## Registers API
+
+```lua
+local registers = require('camouflage.registers')
+
+registers.show()            -- print the redacted listing
+registers.lines()           -- the rows it would print, as a table
+registers.masked_values()   -- values masked in loaded buffers, as a set
+registers.holds_secret(contents, values)  -- boolean
+```
+
+## Health API
+
+```lua
+require('camouflage.health').check()  -- what :checkhealth camouflage runs
+```
 
 ## Event API
 

@@ -11,6 +11,7 @@ You can override global settings for specific buffers using Neovim buffer variab
 | `vim.b.camouflage_mask_char` | `string` | Mask character for `stars`/`dotted` style |
 | `vim.b.camouflage_mask_length` | `number` | Fixed mask length (overrides actual value length) |
 | `vim.b.camouflage_highlight_group` | `string` | Highlight group for masked text |
+| `vim.b.camouflage_terminal` | `boolean` | Set to `false` to skip a single terminal buffer, see [[Terminal Masking]] |
 
 ## Examples
 

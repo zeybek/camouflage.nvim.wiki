@@ -88,6 +88,10 @@ require('camouflage').setup({
     -- key_patterns = { 'password', 'token' },  -- replaces the sensitive list
   },
 
+  shield = {
+    on_focus_lost = false,         -- tmux needs `set -g focus-events on`
+  },
+
   -- Reveal settings
   reveal = {
     highlight_group = 'CamouflageRevealed',  -- Highlight for revealed values
@@ -317,6 +321,13 @@ camouflage.nvim defines the following highlight groups:
 | `CamouflagePwned` | `bg=#3d1f1f` | Pwned password lines |
 | `CamouflagePwnedSign` | `fg=#ff6b6b bold` | Pwned sign column |
 | `CamouflagePwnedVirtualText` | `fg=#ff6b6b italic` | Pwned virtual text |
+| `CamouflageShield1` to `CamouflageShield4` | woodland greens and brown | [[Screen Shield]] pattern |
+| `CamouflageShieldCard` | Links to `NormalFloat` | Screen shield card |
+| `CamouflageShieldBorder` | Links to `FloatBorder` | Screen shield card border |
+| `CamouflageShieldTitle` | Links to `Title` | Screen shield card title |
+| `CamouflageShieldText` | Links to `Comment` | Screen shield card text |
+| `CamouflageShieldInput` | Links to `Normal` | Screen shield password dots |
+| `CamouflageShieldError` | Links to `ErrorMsg` | Screen shield `wrong password` |
 
 You can override these in your colorscheme:
 
@@ -373,6 +384,24 @@ parser and no key structure, only the shape of a line.
 
 `vim.b.camouflage_terminal = false` turns it off for a single terminal. See
 [[Terminal Masking]].
+
+## Shield Options
+
+`shield` configures `:CamouflageShield`, which covers the whole editor until a
+key is pressed.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `on_focus_lost` | `boolean` | `false` | Cover the editor when Neovim loses focus |
+| `password_hash` | `string` | `nil` | Overrides the password saved by `:CamouflageShieldPassword` |
+| `text` | `string` | depends on whether a password is set | Text on the card, `\n` for a new line |
+
+Shield options can only be set in `setup()`, a project config that sets them is
+refused.
+
+`on_focus_lost` depends on the terminal reporting focus changes. Inside tmux
+that is off by default: add `set -g focus-events on` to `~/.tmux.conf`, or the
+shield never comes down on its own. See [[Screen Shield]].
 
 ## Configuration Layers
 

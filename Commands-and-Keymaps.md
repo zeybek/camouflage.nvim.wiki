@@ -22,6 +22,16 @@
 
 See [[Presentation Mode]].
 
+### Screen Shield
+
+| Command | Description |
+|---------|-------------|
+| `:CamouflageShield` | Cover the whole editor with a camouflage pattern until a key is pressed, or the password is typed when one is set |
+| `:CamouflageShieldPassword` | Set the shield password, in every project and session |
+| `:CamouflageShieldPassword!` | Remove it |
+
+It can also come down on its own when Neovim loses focus, inside tmux that needs `set -g focus-events on`. See [[Screen Shield]].
+
 ### Register Commands
 
 | Command | Description |
@@ -132,6 +142,7 @@ vim.keymap.set('n', '<leader>cr', '<cmd>CamouflageReveal<cr>', { desc = 'Reveal 
 vim.keymap.set('n', '<leader>cy', '<cmd>CamouflageYank<cr>', { desc = 'Yank Value' })
 vim.keymap.set('n', '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
 vim.keymap.set('n', '<leader>cP', '<cmd>CamouflagePresent<cr>', { desc = 'Presentation Mode' })
+vim.keymap.set('n', '<leader>cs', '<cmd>CamouflageShield<cr>', { desc = 'Screen Shield' })
 ```
 
 ### Extended Setup (with HIBP)

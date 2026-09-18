@@ -10,6 +10,7 @@
 - [[Supported File Formats]]
 - [[Security Model]]
 - [[Presentation Mode]]
+- [[Screen Shield]]
 - [[Workspace Audit]]
 - [[Custom Patterns]]
 - [[Custom Parsers]]

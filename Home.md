@@ -26,6 +26,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - **Masked beyond the file**: picker result rows, quickfix and location lists, diffs and `git commit -v`
 - **Presentation mode**: One command that masks everything and refuses reveals while you share your screen
 - **Terminal masking**: Opt-in masking for values printed by commands in `:terminal`
+- **Screen shield**: Cover the whole editor with a camouflage pattern until a key is pressed, by hand or when Neovim loses focus
 - **Picker integrations**: Previews and result rows in Telescope, Snacks.nvim, fzf-lua and mini.pick
 - **Completion**: nvim-cmp and blink.cmp turned off in masked buffers
 - **Health check**: `:checkhealth camouflage` says why a file is or is not masked
@@ -62,6 +63,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - [[Supported File Formats]] — Complete list of supported file types
 - [[Security Model]] — What visual masking does and does not protect
 - [[Presentation Mode]] — One command for "I am about to share my screen"
+- [[Screen Shield]] — Cover the whole editor until a key is pressed
 - [[Workspace Audit]] — Redacted workspace scanning into quickfix or location-list
 - [[Custom Patterns]] — Opt-in patterns for unsupported file types such as `*.myconfig`
 - [[Custom Parsers]] — Register your own parsers via the public API

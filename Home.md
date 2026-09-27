@@ -1,6 +1,6 @@
 # camouflage.nvim
 
-**Mask sensitive values in config files during screen sharing.**
+Hide sensitive values in configuration files during screen sharing.
 
 camouflage.nvim is a Neovim plugin that draws a mask over secrets in `.env`, JSON, YAML, TOML, `.properties`/INI, `.netrc`, XML, `.http`, Terraform/HCL and Dockerfile files. The file itself is never changed.
 
@@ -9,32 +9,24 @@ camouflage.nvim is a Neovim plugin that draws a mask over secrets in `.env`, JSO
 [![Neovim](https://img.shields.io/badge/Neovim-0.9%2B-green?logo=neovim)](https://neovim.io)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/zeybek/camouflage.nvim/blob/main/LICENSE)
 
-## Key Features
+## Demo
 
-- **10 formats** out of the box, from `.env` and JSON to Terraform and Dockerfiles, see [[Supported File Formats]]
-- **TreeSitter-powered** parsing for structured files (JSON, YAML, TOML, XML, HTTP, HCL, Dockerfile)
-- **5 masking styles**: `stars`, `dotted`, `text`, `scramble`, and `partial` per key through policy rules
-- **Masked while you edit**: typed, put and pasted values are covered before the frame that would show them
-- **Reveal & Yank**: Temporarily reveal or copy masked values
-- **Follow Cursor Mode**: Auto-reveal the current line as you navigate
-- **Workspace Audit**: Scan supported files into quickfix or location-list without exposing plaintext
-- **Rule-Based Policy**: Data-only ignore and force-mask rules for paths, parsers, keys, metadata, and safe value shapes
-- **Weak Secret Check**: Offline badges for defaults, placeholders, short values, repeated values, and low-entropy tokens
-- **Custom Check API**: Register trusted Lua checks that render through the shared badge pipeline
-- **Have I Been Pwned**: Check passwords against the breach database
-- **JWT Expiry Hints**: Decode the `exp` claim and show `[valid 5h]`, `[expires in 30m]` or `[expired 3d ago]` badges
-- **Masked beyond the file**: picker result rows, quickfix and location lists, diffs and `git commit -v`
-- **Presentation mode**: One command that masks everything and refuses reveals while you share your screen
-- **Terminal masking**: Opt-in masking for values printed by commands in `:terminal`
-- **Screen shield**: Cover the whole editor with a camouflage pattern until a key is pressed, by hand or when Neovim loses focus
-- **Picker integrations**: Previews and result rows in Telescope, Snacks.nvim, fzf-lua and mini.pick
-- **Completion**: nvim-cmp and blink.cmp turned off in masked buffers
-- **Health check**: `:checkhealth camouflage` says why a file is or is not masked
-- **Audit for CI**: JSON report and an exit code from a headless run
-- **Lualine component**: Show masking status in your statusline
-- **Project config**: Enforce repo-level defaults via `.camouflage.yaml`
-- **Event system**: Hooks for extending functionality
-- **Zero file modification**: All masking is purely visual using Neovim extmarks
+![camouflage.nvim, the full tour](https://raw.githubusercontent.com/wiki/zeybek/camouflage.nvim/images/demo-full.gif)
+
+A `.env` opening masked, other formats, a value masked as it's typed, reveal and follow-cursor, a yank that asks first, picker rows, terminal output, the audit, and presentation mode. It's recorded from the repository's own fixtures with [`assets/demo-full.tape`](https://github.com/zeybek/camouflage.nvim/blob/main/assets/demo-full.tape).
+
+## What it does
+
+- Masks values as a file opens, in 10 formats, with full key paths for nested values (`database.connection.password`), see [[Supported File Formats]]
+- Covers a value you type, put or paste before Neovim draws it
+- Lets you reveal a line on purpose, follow the cursor, or copy a value with a prompt and a timed clear
+- Keeps values hidden where the file's text shows up elsewhere: Telescope, Snacks, fzf-lua and mini.pick previews and grep rows, quickfix lists, diffs and `git commit -v`, and `:terminal` output if you turn it on, see [[Integrations]]
+- `:CamouflagePresent` masks everything and refuses reveals for the length of a demo, and `:CamouflageShield` covers the whole editor until you press a key
+- Flags weak values offline (`[weak: default]`), shows when a JWT expires (`[valid 5h]`, `[expires in 30m]`), and checks passwords against Have I Been Pwned when you ask it to
+- `:CamouflageAudit` lists every masked key in a project, never the value, with JSON output and an exit code for CI
+- Reads a per-project `.camouflage.yaml`, including data-only rules for what to mask and how
+- Comes with a lualine component, events and hooks, custom checks, and an API to register parsers for other formats
+- Explains itself: `:checkhealth camouflage` says why a file is or isn't masked, without printing a value
 
 ## Quick Start
 

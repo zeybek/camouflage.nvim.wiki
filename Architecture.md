@@ -14,6 +14,7 @@ lua/camouflage/
 ├── linemask.lua              # Line-level value matching, shared by guard and integrations
 ├── present.lua               # Presentation mode
 ├── registers.lua             # Redacted :registers listing
+├── shield.lua                # :CamouflageShield, the full-screen cover and its password
 ├── health.lua                # :checkhealth camouflage
 ├── autocmds.lua              # Autocommand setup
 ├── commands.lua              # User command registration
@@ -31,11 +32,12 @@ lua/camouflage/
 ├── project_config.lua        # .camouflage.yaml loader
 ├── project_config_watch.lua  # Config file watcher
 ├── integrations/
-│   ├── picker.lua            # Masked rows in picker results (Snacks, Telescope)
+│   ├── picker.lua            # Masked rows in picker results (Snacks, Telescope, fzf-lua)
 │   ├── quickfix.lua          # Masked rows in quickfix and location lists
 │   ├── diff.lua              # Masked values in diff and commit buffers
 │   ├── terminal.lua          # Opt-in masking of terminal output
-│   └── preview.lua           # fzf-lua, mini.pick previews and blink.cmp
+│   ├── later.lua             # Hooks a picker once it is loaded, whenever that is
+│   └── preview.lua           # fzf-lua and mini.pick previews, mini.pick rows, blink.cmp
 ├── parsers/
 │   ├── init.lua              # Parser registry
 │   ├── custom.lua            # Custom pattern parser
@@ -66,6 +68,7 @@ lua/camouflage/
 │   ├── cache.lua             # In-memory cache
 │   ├── check.lua             # Check orchestrator
 │   ├── hash.lua              # SHA-1 hashing
+│   ├── sha1.lua              # Pure-Lua SHA-1, no external tool
 │   └── ui.lua                # Visual indicators
 └── templates/
     └── project_config.yaml   # Template for :CamouflageInit
@@ -83,18 +86,18 @@ require('camouflage').setup(opts)
     │   └── Merge: defaults ← user_options ← project_config → effective
     │
     ├─ reconfigure_runtime()
-    │   ├── setup_highlight()              — Create highlight groups
-    │   ├── autocmds.setup()               — Register BufEnter, TextChanged, etc.
-    │   ├── setup_integrations()           — Telescope, Snacks, nvim-cmp
+    │   ├── setup_highlight()              -- Create highlight groups
+    │   ├── autocmds.setup()               -- Register BufEnter, TextChanged, etc.
+    │   ├── setup_integrations()           -- completion, pickers, quickfix, diff, terminal, shield
     │   └── autocmds.apply_to_loaded_buffers()
     │
-    ├─ hooks.setup(hooks_config)           — Initialize event system
-    ├─ parsers.setup()                     — Register all built-in parsers
-    ├─ commands.setup()                    — Register user commands
-    ├─ pwned.setup()                       — Setup HIBP highlights
-    ├─ checks.expiry.setup()               — Setup JWT expiry hints
-    ├─ checks.weak_secret.setup()          — Setup offline weak-secret check
-    ├─ project_config_watch.setup()        — Start file watcher
+    ├─ hooks.setup(hooks_config)           -- Initialize event system
+    ├─ parsers.setup()                     -- Register all built-in parsers
+    ├─ commands.setup()                    -- Register user commands
+    ├─ pwned.setup()                       -- Setup HIBP highlights
+    ├─ checks.expiry.setup()               -- Setup JWT expiry hints
+    ├─ checks.weak_secret.setup()          -- Setup offline weak-secret check
+    ├─ project_config_watch.setup()        -- Start file watcher
     │
     └─ If reveal.follow_cursor == true:
         └── reveal.start_follow_cursor()
@@ -187,7 +190,7 @@ stays covered until the pass runs, and it never goes the other way.
 
 ## Drawing Instead of Storing
 
-Three integrations do not write extmarks into their buffer at all. They register
+Four integrations do not write extmarks into their buffer at all. They register
 a decoration provider and produce ephemeral marks while the screen is drawn:
 
 - quickfix and location lists, whose content is replaced under the window by
@@ -195,6 +198,7 @@ a decoration provider and produce ephemeral marks while the screen is drawn:
 - diff and commit buffers, rewritten when a hunk is staged or another commit is
   shown
 - terminal buffers, where scrollback can be thousands of lines
+- the fzf-lua result list, which `fzf` draws in a terminal buffer of its own
 
 Only the rows on screen are looked at, and there is no event to hook for
 "the list changed".
@@ -269,15 +273,15 @@ State is stored in `state.buffers[bufnr]` and cleaned up on `BufDelete`.
 
 ### Global State
 
-- `config.options` — Effective merged configuration
-- `hooks.listeners` — Registered event listeners
-- `pwned.cache` — In-memory HIBP result cache
-- `reveal.state` — Follow cursor and reveal state
-- `checks.store` — Per-buffer check badge results
-- `checks.registry` — Runtime public check registrations
+- `config.options`: Effective merged configuration
+- `hooks.listeners`: Registered event listeners
+- `pwned.cache`: In-memory HIBP result cache
+- `reveal.state`: Follow cursor and reveal state
+- `checks.store`: Per-buffer check badge results
+- `checks.registry`: Runtime public check registrations
 
 ## See Also
 
-- [[API]] — Public Lua API
-- [[Events and Hooks]] — Event system details
-- [[TreeSitter]] — TreeSitter query details
+- [[API]]: Public Lua API
+- [[Events and Hooks]]: Event system details
+- [[TreeSitter]]: TreeSitter query details

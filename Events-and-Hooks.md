@@ -112,10 +112,10 @@ In-process Lua hooks (`setup({ hooks = ... })`, `on()`, `once()`) receive the no
 | Autocmd Pattern | Data | Description |
 |----------------|------|-------------|
 | `CamouflageBeforeDecorate` | `{bufnr, filename}` | Before decoration |
-| `CamouflageAfterDecorate` | `{bufnr, filename, variables}` | After decoration; `variables` omits plaintext and includes `value_length` |
-| `CamouflageConfigChanged` | — | Not fired by camouflage. Fire it yourself (`:doautocmd User CamouflageConfigChanged`) to make it re-apply masks everywhere |
+| `CamouflageAfterDecorate` | `{bufnr, filename, variables}` | After decoration. `variables` has no plaintext and includes `value_length` |
+| `CamouflageConfigChanged` | none | Not fired by camouflage. Fire it yourself (`:doautocmd User CamouflageConfigChanged`) to make it re-apply masks everywhere |
 
-There is intentionally no public `User` autocmd for `variable_detected`; it is too frequent and would expose plaintext values through autocmd data.
+There is no public `User` autocmd for `variable_detected` on purpose. It fires too often and would hand plaintext values to anything reading the autocmd data.
 
 ## Use Cases
 
@@ -183,5 +183,5 @@ end)
 
 ## See Also
 
-- [[API]] — Lua API reference (`on`, `once`, `off`)
-- [[Architecture]] — How events flow through the system
+- [[API]]: Lua API reference (`on`, `once`, `off`)
+- [[Architecture]]: How events flow through the system

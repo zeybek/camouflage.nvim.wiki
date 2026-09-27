@@ -7,9 +7,9 @@ The badge is composed with any other check on the same line (such as [[Have I Be
 ## Examples
 
 ```
-JWT_TOKEN=*********  [Google expires in 2h]
+JWT_TOKEN=*********  [Google valid 2h]
+ID_TOKEN=**********  [expires in 30m]
 SESSION=***********  [expired 3d ago]
-PASSWORD=**********  [PWNED 5x] [Auth0 expires in 12m]
 ```
 
 ## How It Works
@@ -18,8 +18,8 @@ PASSWORD=**********  [PWNED 5x] [Auth0 expires in 12m]
 2. The string is checked against a conservative JWT shape (`eyJ...` prefix, three url-safe-base64 segments separated by dots).
 3. The header and payload are base64url-decoded with a **pure-Lua decoder**, then parsed with `vim.json.decode`.
 4. The `exp` claim (Unix timestamp, seconds) is compared against the current time.
-5. The remaining seconds are classified against configurable thresholds and a badge is written into the checks store; the badges renderer composes a single extmark per line from all check results.
-6. A background timer (configurable interval, default 60s) re-classifies existing badges without re-parsing — `"expires in 2h"` becomes `"expires in 1h"` as time passes.
+5. The remaining seconds are classified against configurable thresholds and a badge is written into the checks store. The badges renderer draws one extmark per line from all check results.
+6. A background timer (configurable interval, default 60s) re-classifies existing badges without re-parsing, so `valid 2h` becomes `valid 1h` and then `expires in 59m` as time passes.
 
 **No network calls. No signature verification.** This is a privacy-friendly, local hint, not a security check.
 
@@ -78,7 +78,7 @@ require('camouflage').setup({
 | `refresh.on_buf_enter` | `boolean` | `true` | Re-render badges when the buffer is entered |
 | `refresh.on_save` | `boolean` | `true` | Re-render badges after the file is written |
 | `refresh.on_change` | `boolean` | `true` | Re-render badges after text changes |
-| `refresh.auto_interval` | `integer` | `60` | Background timer seconds; `0` disables |
+| `refresh.auto_interval` | `integer` | `60` | Background timer seconds, `0` turns it off |
 | `hl_valid` | `string` | `'Comment'` | Highlight when token is valid but within show threshold |
 | `hl_warning` | `string` | `'DiagnosticWarn'` | Highlight when within warn threshold |
 | `hl_expired` | `string` | `'DiagnosticError'` | Highlight when expired |
@@ -90,8 +90,8 @@ JWTs are typically very long (200+ characters). With `virt_text_pos = 'eol'` the
 | Position | Behavior |
 |---|---|
 | `right_align` (default) | Pinned to the right edge of the window |
-| `eol` | At the end of the line — classic Neovim virtual text behavior |
-| `inline` | Inserted after the line text — pushes content right |
+| `eol` | At the end of the line, like classic Neovim virtual text |
+| `inline` | Inserted after the line text, pushing content right |
 
 ## Recognized Providers
 
@@ -125,21 +125,21 @@ badge never goes stale from that.
 Both checks write `CheckResult` entries into a per-buffer store, keyed by line. The shared badges renderer:
 
 - Composes one extmark per line with all checks' `text` joined by `separator`.
-- Sorts checks by a fixed order (`pwned` → `weak_secret` → `expiry` → custom checks alphabetically).
-- Lets the highest-severity check own the sign column and line highlight (only one of each is possible per line — `error` > `warning` > `info`).
+- Sorts checks in a fixed order: `pwned`, then `weak_secret`, then `expiry`, then custom checks alphabetically.
+- Lets the highest-severity check own the sign column and line highlight, since a line can have only one of each (`error` wins over `warning`, which wins over `info`).
 
-This is why a line with multiple findings can show `[PWNED 5x] [weak: default] [expires in 2h]` cleanly without overlapping virtual text.
+This is why `PASSWORD=password` can show the pwned count and `[weak: default]` side by side without overlapping virtual text.
 
 ## Caveats
 
-- **Heuristic detection.** A value is treated as a JWT only when it starts with `eyJ` and has a valid base64url header containing an `alg` field. False positives are rare in practice; false negatives are possible for non-standard tokens.
+- **Heuristic detection.** A value is treated as a JWT only when it starts with `eyJ` and has a valid base64url header containing an `alg` field. False positives are rare in practice, and a non-standard token can be missed.
 - **No signature verification.** The plugin trusts the `exp` claim as-is. If you need cryptographic verification, this is not the tool.
 - **`exp` is the only claim that matters.** Tokens without an `exp` claim never produce a badge.
 - **Clock skew.** Comparison uses `os.time()`. If your local clock is wrong, badges will be wrong by the same amount.
 
 ## See Also
 
-- [[Have I Been Pwned]] — sibling check that also renders through the badges layer
-- [[Weak Secret Check]] — offline quality hints that share the same badges layer
-- [[Events and Hooks]] — the `variable_detected` hook that expiry subscribes to
-- [[Configuration]] — full configuration reference
+- [[Have I Been Pwned]]: sibling check that also renders through the badges layer
+- [[Weak Secret Check]]: offline quality hints that share the same badges layer
+- [[Events and Hooks]]: the `variable_detected` hook that expiry subscribes to
+- [[Configuration]]: full configuration reference

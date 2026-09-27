@@ -37,7 +37,7 @@ Shield settings can only come from `setup()`. A `.camouflage.yaml` that sets `sh
 A keymap is up to you:
 
 ```lua
-vim.keymap.set('n', '<leader>cs', '<cmd>CamouflageShield<cr>', { desc = 'Screen Shield' })
+vim.keymap.set('n', '<leader>ms', '<cmd>CamouflageShield<cr>', { desc = 'Screen Shield' })
 ```
 
 ## Covering on focus loss
@@ -70,9 +70,9 @@ It asks for the password twice and applies right away, in every project and ever
 :CamouflageShieldPassword!
 ```
 
-The password itself is kept nowhere. What is kept is SHA-256 over a random salt, applied 50000 times, in `stdpath('data')/camouflage/shield_password` (usually `~/.local/share/nvim/camouflage/shield_password`), readable by you only. Checking it takes about 90 ms when you unlock, and makes guessing a weak password slow.
+The password itself is kept nowhere. What is kept is SHA-256 over a random salt, applied 50000 times, in `stdpath('data')/camouflage/shield_password` (usually `~/.local/share/nvim/camouflage/shield_password`), readable by you only. Checking it takes less than a tenth of a second on a laptop when you unlock, and makes guessing a weak password slow.
 
-If you'd rather keep it in your dotfiles, `shield.password_hash` in `setup()` overrides the saved one; its value is the content of that file. A value that isn't in that form is ignored with a warning rather than used, since it would match nothing and lock the editor for good.
+If you'd rather keep it in your dotfiles, `shield.password_hash` in `setup()` overrides the saved one. Its value is the content of that file. A value that isn't in that form is ignored with a warning rather than used, since it would match nothing and lock the editor for good.
 
 On the card the password shows as dots:
 
@@ -111,7 +111,7 @@ This makes the shield a deterrent, not a lock. Whoever is at the keyboard can st
 | `CamouflageShieldInput` | Links to `Normal` | Password dots |
 | `CamouflageShieldError` | Links to `ErrorMsg` | `wrong password` |
 
-All are default links, so a colorscheme or your config can set them:
+All are defined with `default`, so a colorscheme or your config can set them:
 
 ```lua
 vim.api.nvim_set_hl(0, 'CamouflageShield3', { bg = '#7a5c3a' })
@@ -125,6 +125,6 @@ A window with a higher `zindex` than the shield would still draw on top. The shi
 
 ## See Also
 
-- [[Presentation Mode]] — mask everything and refuse reveals for a demo
-- [[Terminal Masking]] — masking values printed in `:terminal`
-- [[Security Model]] — what visual masking does and does not protect
+- [[Presentation Mode]]: mask everything and refuse reveals for a demo
+- [[Terminal Masking]]: masking values printed in `:terminal`
+- [[Security Model]]: what visual masking does and does not protect

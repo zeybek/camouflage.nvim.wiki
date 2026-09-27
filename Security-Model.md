@@ -25,14 +25,15 @@ appending to one, putting a line with `p`, and a bracketed paste.
 
 The same applies to places that show a file's text without being the file:
 
-- Telescope and Snacks previews, and fzf-lua and mini.pick previews
-- picker result rows, where a grep hit carries the matched line
+- Telescope, Snacks, fzf-lua and mini.pick previews
+- picker result rows in the same four pickers, where a grep hit carries the
+  matched line (and mini.pick's preview title, which repeats it)
 - quickfix and location list rows
 - diffs, including the one `git commit -v` puts under the message
 - `:terminal` output, if you turn [[Terminal Masking]] on
 
 [[Presentation Mode]] turns the lot on for the length of a demo and refuses
-reveal commands while it is on.
+reveal, follow-cursor and toggle while it is on.
 
 ## What It Does Not Protect Against
 
@@ -46,9 +47,15 @@ Anything that reads the buffer or file contents directly can still see the real 
 - normal yanks such as `yy`, `"+y`, or `:%y`
 - `:registers`, which prints what a register holds, including a value copied
   with `yy`
+- the message Neovim prints when it jumps to a quickfix or location list entry,
+  `(1 of 3): API_KEY=...` after `:vimgrep`, `:cfirst`, `:cnext` and the like.
+  The list window is masked, but the message isn't a buffer, so there is
+  nothing to draw over. `:vimgrep /pattern/j` fills the list without jumping,
+  and `:silent cfirst` / `:silent cnext` jump without the message. `:grep`
+  also prints the external command's output while it runs
 - saved files, backups, swap files, undo files, shell history, and git history
 
-Use `:CamouflageYank` when you intentionally need to copy a real value. It can prompt for confirmation and auto-clear the configured register.
+Use `:CamouflageYank` when you intentionally need to copy a real value. It can prompt for confirmation and auto-clear the configured register. A clear still pending when Neovim exits runs on the way out, before ShaDa is written.
 
 `:CamouflageRegisters` lists the registers the way `:registers` does, with the
 contents of any register holding a masked value replaced. The registers
@@ -69,7 +76,9 @@ fixes the mask width and hides that too.
 
 ## Project Config
 
-`.camouflage.yaml` is data-only. camouflage validates and sanitizes it; it cannot register Lua functions or execute project code.
+`.camouflage.yaml` is data-only. camouflage checks each option against the type of its default and drops one that doesn't fit, with a warning. A project file can't register Lua functions or run project code, can't set `shield`, and can't turn on HIBP network checks unless it is trusted.
+
+A project file that turns masking off gets a warning with its path. So does one that can leave values unmasked another way: `auto_enable: false`, a `max_lines` below the default, `policy.enabled: false`, `policy.default_action: ignore`, or a policy rule or terminal path ignore that matches every value.
 
 If you work with untrusted repositories, enable Neovim's trust gate:
 
@@ -103,8 +112,8 @@ whether a project config was found and trusted. No value is printed in it.
 
 ## See Also
 
-- [[Presentation Mode]] — one command for "I am about to share my screen"
-- [[Terminal Masking]] — opt-in masking for command output
-- [[Workspace Audit]] — redacted workspace scanning
-- [[Rule Based Policy]] — data-only masking policy
-- [[Custom Check API]] — trust boundaries for executable checks
+- [[Presentation Mode]]: one command for "I am about to share my screen"
+- [[Terminal Masking]]: opt-in masking for command output
+- [[Workspace Audit]]: redacted workspace scanning
+- [[Rule Based Policy]]: data-only masking policy
+- [[Custom Check API]]: trust boundaries for executable checks

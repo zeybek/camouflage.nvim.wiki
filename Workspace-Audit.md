@@ -25,7 +25,22 @@ Audit output never includes plaintext values. Findings include:
 - key name
 - nested/commented/multiline metadata
 - value length
-- redacted policy decision metadata, when policy is active
+- the policy decision: `action`, `reason` (`default`, `rule`, `policy_disabled`) and the `rule_id` when a rule made it
+
+The list rows read like this, here with a rule `force-secrets` that masks `password` keys:
+
+```text
+.env|1 col 9-21 info| [env] API_KEY · 12 chars · mask
+.env|2 col 7-11 info| [env] DEBUG · 4 chars · mask
+config.json|2 col 30-44 info| [json] database.password · 14 chars · mask (rule force-secrets)
+```
+
+The rule id shows when a policy rule decided the row. Each item also carries the full record, the same one the JSON report has, as `user_data` (Neovim 0.10+, since 0.9 has no `user_data` on quickfix items):
+
+```lua
+local item = vim.fn.getqflist({ items = 0 }).items[1]
+print(item.user_data.key, item.user_data.value_length, item.user_data.policy.action)
+```
 
 The audit engine does not run Have I Been Pwned or any other network-backed check. It also does not run `variable_detected` hooks, so hook code cannot inspect audit values.
 
@@ -87,10 +102,14 @@ Without either flag the command behaves as before and opens a list.
 ```json
 {
   "version": 1,
-  "plugin_version": "0.15.0",
+  "plugin_version": "0.17.2",
   "root": "/tmp/demo",
+  "cancelled": false,
   "parsers": ["dockerfile", "env", "hcl", "http", "json", "netrc", "properties", "toml", "xml", "yaml"],
-  "stats": { "files_scanned": 2, "findings": 3 },
+  "stats": {
+    "findings": 3, "files_seen": 2, "files_supported": 2, "files_scanned": 2,
+    "files_skipped": 0, "policy_ignored": 0, "elapsed_ms": 0
+  },
   "findings": [
     {
       "filename": "/tmp/demo/.env",
@@ -104,6 +123,8 @@ Without either flag the command behaves as before and opens a list.
   "errors": []
 }
 ```
+
+Only the first finding is shown here. The keys come out in whatever order `vim.json.encode` gives them.
 
 No value appears anywhere in the report, the same rule the list output follows.
 
@@ -152,6 +173,6 @@ audit.write_report(result, '-')          -- stdout
 
 ## See Also
 
-- [[Commands and Keymaps]] — command reference
-- [[Rule Based Policy]] — policy filtering before audit output
-- [[Supported File Formats]] — files audit can parse
+- [[Commands and Keymaps]]: command reference
+- [[Rule Based Policy]]: policy filtering before audit output
+- [[Supported File Formats]]: files audit can parse

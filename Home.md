@@ -2,7 +2,7 @@
 
 **Mask sensitive values in config files during screen sharing.**
 
-camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json`, `.yaml`, `.toml`, `.properties`, `.netrc`, `.xml`, `.http`, **Terraform/HCL**, and **Dockerfile** files using extmarks — **without modifying the actual file content**.
+camouflage.nvim is a Neovim plugin that draws a mask over secrets in `.env`, JSON, YAML, TOML, `.properties`/INI, `.netrc`, XML, `.http`, Terraform/HCL and Dockerfile files. The file itself is never changed.
 
 [![Version](https://img.shields.io/github/v/release/zeybek/camouflage.nvim?style=flat&color=yellow)](https://github.com/zeybek/camouflage.nvim/releases)
 [![CI](https://github.com/zeybek/camouflage.nvim/actions/workflows/ci.yml/badge.svg)](https://github.com/zeybek/camouflage.nvim/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 
 ## Key Features
 
-- **17+ file formats** supported out of the box
+- **10 formats** out of the box, from `.env` and JSON to Terraform and Dockerfiles, see [[Supported File Formats]]
 - **TreeSitter-powered** parsing for structured files (JSON, YAML, TOML, XML, HTTP, HCL, Dockerfile)
 - **5 masking styles**: `stars`, `dotted`, `text`, `scramble`, and `partial` per key through policy rules
 - **Masked while you edit**: typed, put and pasted values are covered before the frame that would show them
@@ -22,7 +22,7 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 - **Weak Secret Check**: Offline badges for defaults, placeholders, short values, repeated values, and low-entropy tokens
 - **Custom Check API**: Register trusted Lua checks that render through the shared badge pipeline
 - **Have I Been Pwned**: Check passwords against the breach database
-- **JWT Expiry Hints**: Decode `exp` claim and show `[expires in 2h]` badges
+- **JWT Expiry Hints**: Decode the `exp` claim and show `[valid 5h]`, `[expires in 30m]` or `[expired 3d ago]` badges
 - **Masked beyond the file**: picker result rows, quickfix and location lists, diffs and `git commit -v`
 - **Presentation mode**: One command that masks everything and refuses reveals while you share your screen
 - **Terminal masking**: Opt-in masking for values printed by commands in `:terminal`
@@ -42,13 +42,13 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 -- lazy.nvim
 {
   'zeybek/camouflage.nvim',
-  event = 'VeryLazy',
+  event = { 'BufReadPre', 'BufNewFile' },
   opts = {},
   keys = {
-    { '<leader>ct', '<cmd>CamouflageToggle<cr>', desc = 'Toggle Camouflage' },
-    { '<leader>cr', '<cmd>CamouflageReveal<cr>', desc = 'Reveal Line' },
-    { '<leader>cy', '<cmd>CamouflageYank<cr>', desc = 'Yank Value' },
-    { '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', desc = 'Follow Cursor' },
+    { '<leader>mt', '<cmd>CamouflageToggle<cr>', desc = 'Toggle Camouflage' },
+    { '<leader>mr', '<cmd>CamouflageReveal<cr>', desc = 'Reveal Line' },
+    { '<leader>my', '<cmd>CamouflageYank<cr>', desc = 'Yank Value' },
+    { '<leader>mf', '<cmd>CamouflageFollowCursor<cr>', desc = 'Follow Cursor' },
   },
 }
 ```
@@ -56,37 +56,37 @@ camouflage.nvim is a Neovim plugin that visually masks secrets in `.env`, `.json
 ## Wiki Pages
 
 ### Getting Started
-- [[Getting Started]] — Installation, basic setup, and first steps
+- [[Getting Started]]: Installation, basic setup, and first steps
 
 ### Usage
-- [[Commands and Keymaps]] — All commands and suggested keybindings
-- [[Supported File Formats]] — Complete list of supported file types
-- [[Security Model]] — What visual masking does and does not protect
-- [[Presentation Mode]] — One command for "I am about to share my screen"
-- [[Screen Shield]] — Cover the whole editor until a key is pressed
-- [[Workspace Audit]] — Redacted workspace scanning into quickfix or location-list
-- [[Custom Patterns]] — Opt-in patterns for unsupported file types such as `*.myconfig`
-- [[Custom Parsers]] — Register your own parsers via the public API
+- [[Commands and Keymaps]]: All commands and suggested keybindings
+- [[Supported File Formats]]: Complete list of supported file types
+- [[Security Model]]: What visual masking does and does not protect
+- [[Presentation Mode]]: One command for "I am about to share my screen"
+- [[Screen Shield]]: Cover the whole editor until a key is pressed
+- [[Workspace Audit]]: Redacted workspace scanning into quickfix or location-list
+- [[Custom Patterns]]: Opt-in patterns for unsupported file types such as `*.myconfig`
+- [[Custom Parsers]]: Register your own parsers via the public API
 
 ### Configuration
-- [[Configuration]] — Full configuration reference
-- [[Project Config]] — Repo-level `.camouflage.yaml` configuration
-- [[Rule Based Policy]] — Data-only masking policy for ignore and force-mask rules
-- [[Buffer Local Config]] — Per-buffer overrides
+- [[Configuration]]: Full configuration reference
+- [[Project Config]]: Repo-level `.camouflage.yaml` configuration
+- [[Rule Based Policy]]: Data-only masking policy for ignore and force-mask rules
+- [[Buffer Local Config]]: Per-buffer overrides
 
 ### Features
-- [[Weak Secret Check]] — Offline quality hints for weak or placeholder secrets
-- [[Have I Been Pwned]] — Password breach checking integration
-- [[JWT Expiry Hints]] — Decode JWT `exp` claim and show inline expiry badges
-- [[Integrations]] — Pickers, quickfix, diffs, completion and Lualine
-- [[Terminal Masking]] — Opt-in masking for command output
-- [[TreeSitter]] — TreeSitter queries and customization
+- [[Weak Secret Check]]: Offline quality hints for weak or placeholder secrets
+- [[Have I Been Pwned]]: Password breach checking integration
+- [[JWT Expiry Hints]]: Decode JWT `exp` claim and show inline expiry badges
+- [[Integrations]]: Pickers, quickfix, diffs, completion and Lualine
+- [[Terminal Masking]]: Opt-in masking for command output
+- [[TreeSitter]]: TreeSitter queries and customization
 
 ### Developer
-- [[API]] — Lua API reference
-- [[Custom Check API]] — Trusted sync and async Lua checks
-- [[Events and Hooks]] — Event system for extending functionality
-- [[Architecture]] — Internal architecture and code flow
+- [[API]]: Lua API reference
+- [[Custom Check API]]: Trusted sync and async Lua checks
+- [[Events and Hooks]]: Event system for extending functionality
+- [[Architecture]]: Internal architecture and code flow
 
 ### Help
-- [[Troubleshooting]] — Common issues and solutions
+- [[Troubleshooting]]: Common issues and solutions

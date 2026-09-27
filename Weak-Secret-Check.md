@@ -11,11 +11,13 @@ It is intentionally conservative. For example, `PASSWORD=password` is flagged, w
 | `default` | Common defaults such as `password`, `secret`, `changeme`, `admin` |
 | `placeholder` | Placeholder strings such as `your_secret_here`, `example_token`, `todo` |
 | `repeated` | Repeated-character values |
-| `sequence` | Simple sequences such as `123456`, `qwerty`, `abcdef` |
+| `sequence` | One ascending or descending run of four or more digits or letters (`12345678`, `7890123`, `987654321`, `abcdefgh`), separators aside, or a keyboard row such as `qwertyuiop` |
 | `short` | Values below `min_sensitive_length` for sensitive keys |
 | `entropy` | Token-like values with low Shannon entropy |
 
 The check uses key context from `sensitive_key_patterns`, so the same value can be ignored under a non-sensitive key and flagged under `PASSWORD`, `API_KEY`, `TOKEN`, or similar keys.
+
+The patterns here (sensitive, ignored key and ignored value) are tried against the text as written and in lower case, so `password` also catches `DB_PASSWORD`. [[Rule Based Policy]] keys don't do that and are case-sensitive.
 
 ## Configuration
 
@@ -149,6 +151,6 @@ The highest-severity result on a line owns the sign column and whole-line highli
 
 ## See Also
 
-- [[Configuration]] — `checks.weak_secret` reference
-- [[Custom Check API]] — register your own checks
-- [[Have I Been Pwned]] — network-backed breach checks
+- [[Configuration]]: `checks.weak_secret` reference
+- [[Custom Check API]]: register your own checks
+- [[Have I Been Pwned]]: network-backed breach checks

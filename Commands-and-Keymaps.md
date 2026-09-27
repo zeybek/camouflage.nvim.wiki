@@ -48,7 +48,7 @@ untouched.
 |---------|-------------|
 | `:CamouflageReveal` | Reveal masked values on the current line. Values auto-hide when you move away |
 | `:CamouflageReveal!` | Force hide any currently revealed values |
-| `:CamouflageFollowCursor` | Toggle follow cursor mode — auto-reveal the line under the cursor |
+| `:CamouflageFollowCursor` | Toggle follow cursor mode, which reveals the line under the cursor |
 | `:CamouflageFollowCursor!` | Force disable follow cursor mode |
 
 ### Yank Commands
@@ -59,12 +59,12 @@ untouched.
 | `:CamouflageYank!` | Show a picker to select which value to copy |
 | `:CamouflageYank a` | Copy value to register `a` instead of default clipboard |
 
-The yank command behavior:
-1. First tries to find a variable at the exact cursor position
-2. If not found, falls back to any variable on the current line
-3. If multiple variables exist on the line, shows a picker
-4. With `confirm = true` (default), asks for confirmation before copying
-5. With `auto_clear_seconds` set, automatically clears the clipboard after the timeout
+Which value gets copied:
+1. the one under the cursor
+2. if there's none, the one nearest the cursor on the same line
+3. if the line has none, a picker lists every masked value in the buffer
+
+With `confirm = true` (default) it asks before copying. After `auto_clear_seconds` (30 by default, `0` never) it clears the register again, or puts back what an uppercase register held before the value was appended. A clear still pending when Neovim exits runs before ShaDa is written.
 
 ### Have I Been Pwned Commands
 
@@ -82,7 +82,7 @@ The yank command behavior:
 |---------|-------------|
 | `:CamouflageExpiryToggle` | Toggle the JWT expiry check on/off at runtime |
 
-The expiry check runs automatically on every decoration cycle (via the `variable_detected` hook) and refreshes badge text periodically via a background timer — no manual check/refresh command is needed.
+The expiry check runs on every decoration pass (through the `variable_detected` hook), and a background timer keeps the badge text current, so there's no command to check or refresh it.
 
 ### Weak Secret Commands
 
@@ -104,7 +104,7 @@ The weak-secret check runs locally during masking and writes badges through the 
 | `:CamouflageAudit --json` | Write the findings as JSON to stdout |
 | `:CamouflageAudit --quit` | Leave Neovim afterwards: exit code 1 when there are findings, 0 when there are none |
 
-Audit output includes file, line, column, parser, key, value length, and policy metadata, but never plaintext values.
+Audit output includes file, line, column, parser, key, value length, and policy metadata, but never plaintext values. A list row reads `[env] API_KEY · 16 chars · mask`.
 
 For a CI step:
 
@@ -137,31 +137,33 @@ camouflage.nvim does **not** set any keymaps by default. Here are the suggested 
 ### Basic Setup
 
 ```lua
-vim.keymap.set('n', '<leader>ct', '<cmd>CamouflageToggle<cr>', { desc = 'Toggle Camouflage' })
-vim.keymap.set('n', '<leader>cr', '<cmd>CamouflageReveal<cr>', { desc = 'Reveal Line' })
-vim.keymap.set('n', '<leader>cy', '<cmd>CamouflageYank<cr>', { desc = 'Yank Value' })
-vim.keymap.set('n', '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
-vim.keymap.set('n', '<leader>cP', '<cmd>CamouflagePresent<cr>', { desc = 'Presentation Mode' })
-vim.keymap.set('n', '<leader>cs', '<cmd>CamouflageShield<cr>', { desc = 'Screen Shield' })
+vim.keymap.set('n', '<leader>mt', '<cmd>CamouflageToggle<cr>', { desc = 'Toggle Camouflage' })
+vim.keymap.set('n', '<leader>mr', '<cmd>CamouflageReveal<cr>', { desc = 'Reveal Line' })
+vim.keymap.set('n', '<leader>my', '<cmd>CamouflageYank<cr>', { desc = 'Yank Value' })
+vim.keymap.set('n', '<leader>mf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
+vim.keymap.set('n', '<leader>mp', '<cmd>CamouflagePresent<cr>', { desc = 'Presentation Mode' })
+vim.keymap.set('n', '<leader>ms', '<cmd>CamouflageShield<cr>', { desc = 'Screen Shield' })
 ```
+
+They sit under `<leader>m` because LazyVim and AstroNvim already use `<leader>c` (code actions, close buffer). `<leader>m` is free in AstroNvim, and LazyVim (Scala extra: `me`, `mc`, `mh`) and NvChad (`ma`) only use keys these don't take.
 
 ### Extended Setup (with HIBP)
 
 ```lua
 -- Core
-vim.keymap.set('n', '<leader>ct', '<cmd>CamouflageToggle<cr>', { desc = 'Toggle Camouflage' })
-vim.keymap.set('n', '<leader>cr', '<cmd>CamouflageReveal<cr>', { desc = 'Reveal Line' })
-vim.keymap.set('n', '<leader>cy', '<cmd>CamouflageYank<cr>', { desc = 'Yank Value' })
-vim.keymap.set('n', '<leader>cY', '<cmd>CamouflageYank!<cr>', { desc = 'Yank Value (Picker)' })
-vim.keymap.set('n', '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
-vim.keymap.set('n', '<leader>cs', '<cmd>CamouflageStatus<cr>', { desc = 'Camouflage Status' })
-vim.keymap.set('n', '<leader>ca', '<cmd>CamouflageAudit<cr>', { desc = 'Audit Workspace' })
-vim.keymap.set('n', '<leader>cw', '<cmd>CamouflageWeakSecretToggle<cr>', { desc = 'Toggle Weak Secret Check' })
+vim.keymap.set('n', '<leader>mt', '<cmd>CamouflageToggle<cr>', { desc = 'Toggle Camouflage' })
+vim.keymap.set('n', '<leader>mr', '<cmd>CamouflageReveal<cr>', { desc = 'Reveal Line' })
+vim.keymap.set('n', '<leader>my', '<cmd>CamouflageYank<cr>', { desc = 'Yank Value' })
+vim.keymap.set('n', '<leader>mY', '<cmd>CamouflageYank!<cr>', { desc = 'Yank Value (Picker)' })
+vim.keymap.set('n', '<leader>mf', '<cmd>CamouflageFollowCursor<cr>', { desc = 'Follow Cursor' })
+vim.keymap.set('n', '<leader>mi', '<cmd>CamouflageStatus<cr>', { desc = 'Camouflage Status' })
+vim.keymap.set('n', '<leader>mq', '<cmd>CamouflageAudit<cr>', { desc = 'Audit Workspace' })
+vim.keymap.set('n', '<leader>mw', '<cmd>CamouflageWeakSecretToggle<cr>', { desc = 'Toggle Weak Secret Check' })
 
 -- Have I Been Pwned
-vim.keymap.set('n', '<leader>cp', '<cmd>CamouflagePwnedCheck<cr>', { desc = 'Check Pwned' })
-vim.keymap.set('n', '<leader>cP', '<cmd>CamouflagePwnedCheckBuffer<cr>', { desc = 'Check All Pwned' })
-vim.keymap.set('n', '<leader>cx', '<cmd>CamouflagePwnedClear<cr>', { desc = 'Clear Pwned' })
+vim.keymap.set('n', '<leader>mb', '<cmd>CamouflagePwnedCheck<cr>', { desc = 'Check Pwned' })
+vim.keymap.set('n', '<leader>mB', '<cmd>CamouflagePwnedCheckBuffer<cr>', { desc = 'Check All Pwned' })
+vim.keymap.set('n', '<leader>mx', '<cmd>CamouflagePwnedClear<cr>', { desc = 'Clear Pwned' })
 ```
 
 ### lazy.nvim Keys
@@ -171,15 +173,15 @@ If using lazy.nvim, you can define keys in the plugin spec for lazy-loading:
 ```lua
 {
   'zeybek/camouflage.nvim',
-  event = 'VeryLazy',
+  event = { 'BufReadPre', 'BufNewFile' },
   opts = {},
   keys = {
-    { '<leader>ct', '<cmd>CamouflageToggle<cr>', desc = 'Toggle Camouflage' },
-    { '<leader>cr', '<cmd>CamouflageReveal<cr>', desc = 'Reveal Line' },
-    { '<leader>cy', '<cmd>CamouflageYank<cr>', desc = 'Yank Value' },
-    { '<leader>cY', '<cmd>CamouflageYank!<cr>', desc = 'Yank Value (Picker)' },
-    { '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', desc = 'Follow Cursor' },
-    { '<leader>cp', '<cmd>CamouflagePwnedCheck<cr>', desc = 'Check Pwned' },
+    { '<leader>mt', '<cmd>CamouflageToggle<cr>', desc = 'Toggle Camouflage' },
+    { '<leader>mr', '<cmd>CamouflageReveal<cr>', desc = 'Reveal Line' },
+    { '<leader>my', '<cmd>CamouflageYank<cr>', desc = 'Yank Value' },
+    { '<leader>mY', '<cmd>CamouflageYank!<cr>', desc = 'Yank Value (Picker)' },
+    { '<leader>mf', '<cmd>CamouflageFollowCursor<cr>', desc = 'Follow Cursor' },
+    { '<leader>mb', '<cmd>CamouflagePwnedCheck<cr>', desc = 'Check Pwned' },
   },
 }
 ```
@@ -191,11 +193,11 @@ If you use [which-key.nvim](https://github.com/folke/which-key.nvim), you can gr
 ```lua
 local wk = require('which-key')
 wk.add({
-  { '<leader>c', group = 'Camouflage' },
+  { '<leader>m', group = 'Camouflage' },
 })
 ```
 
 ## See Also
 
-- [[Workspace Audit]] — Audit command behavior and Lua API
-- [[Weak Secret Check]] — Offline weak-secret badges
+- [[Workspace Audit]]: Audit command behavior and Lua API
+- [[Weak Secret Check]]: Offline weak-secret badges

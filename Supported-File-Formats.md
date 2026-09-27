@@ -1,6 +1,6 @@
 # Supported File Formats
 
-camouflage.nvim includes 10 built-in parsers covering 17+ file extensions. Each parser can operate in regex mode or TreeSitter mode (when available) for enhanced detection.
+camouflage.nvim includes 10 built-in parsers covering 25 file name patterns. Each parser can operate in regex mode or TreeSitter mode (when available) for enhanced detection.
 
 ## Format Overview
 
@@ -13,7 +13,7 @@ camouflage.nvim includes 10 built-in parsers covering 17+ file extensions. Each 
 | Properties | `*.properties`, `*.ini`, `*.conf`, `credentials` | No | Yes (sections) | `properties` |
 | Netrc | `.netrc`, `_netrc` | No | No | `netrc` |
 | XML | `*.xml` | Yes (`xml`) | Yes | `xml` |
-| HTTP | `*.http` | Yes (`http`) | No | `http` |
+| HTTP | `*.http` | Yes (`http`) | Yes (headers, query, JSON body) | `http` |
 | HCL / Terraform | `*.tf`, `*.tfvars`, `*.hcl` | Yes (`hcl`/`terraform`) | Yes | `hcl` |
 | Dockerfile | `Dockerfile`, `Dockerfile.*`, `*.dockerfile`, `Containerfile`, `Containerfile.*` | Yes (`dockerfile`) | No | `dockerfile` |
 
@@ -25,6 +25,8 @@ Parses `KEY=value` and `export KEY=value` patterns. Supports:
 - Simple values: `API_KEY=secret123`
 - Quoted values: `API_KEY="secret 123"` or `API_KEY='secret 123'`
 - Export syntax: `export API_KEY=secret123`
+- The other shell declarations, with flags: `readonly API_TOKEN="abc123"`, `declare -x DB_PASSWORD=hunter2`, `typeset`, `local`
+- Keys with `.` and `-` in dotenv files (`app.secret=`, `MY-TOKEN=`), as dotenv loaders and Docker's `--env-file` accept them. `*.sh` and `.envrc` are shell scripts and keep shell names
 - Commented lines (when `parsers.include_commented = true`): `# API_KEY=old_secret`
 
 **Configuration:**
@@ -121,9 +123,21 @@ parsers = {
 
 ### HTTP (REST Client)
 
-Parses `.http` REST client files (used by tools like `rest.nvim`, VS Code REST Client).
+Parses `.http` REST client files (used by Kulala.nvim, rest.nvim, VS Code REST Client and similar tools).
 
 - Variable definitions: `@api_key = secret123`
+- Query parameters with a sensitive name (`api_key`, `token`, `signature`, ...), as `query.access_token`
+- Headers with a sensitive name (`Authorization`, `Cookie`, `X-Api-Key`, ...), as `header.Authorization`. `Authorization: Bearer x` keeps `Bearer` visible, and a cookie header keeps its cookie names
+- A JSON body value by value (`body.user.password`), and the sensitive fields of a form body
+- `{{variable}}` references are left as they are
+
+```http
+GET {{base_url}}/users?access_token=abc123
+Authorization: Bearer sk-live-abc123xyz789
+Content-Type: application/json
+
+{"password": "SuperSecret123!"}
+```
 
 ### HCL / Terraform
 
@@ -132,6 +146,7 @@ Parses HashiCorp Configuration Language files including Terraform.
 - Attribute assignments: `password = "secret"`
 - Block definitions: `resource "aws_db_instance" "main" { ... }`
 - Heredoc strings: `<<EOF` and `<<-EOF`
+- One-line object values: `tags = { token = "x", port = 5432 }`, with or without the grammar
 - Skips variable references (`var.xxx`, `local.xxx`)
 - Nested block paths
 
@@ -159,10 +174,10 @@ Parses Docker and container build files.
 
 Each parser that supports TreeSitter follows this strategy:
 
-1. **Try TreeSitter first** — If a TreeSitter parser is installed for the language, it's used for more accurate detection
-2. **Fall back to regex** — If TreeSitter is unavailable, the parser uses its built-in regex patterns
+1. If a TreeSitter parser is installed for the language, it's used for more accurate detection
+2. If it isn't, the parser falls back to its built-in regex patterns
 
-You don't need to install TreeSitter parsers — regex fallback works for all formats. However, TreeSitter provides better detection for complex constructs (nested objects, multi-line values, etc.).
+You don't need to install TreeSitter parsers, since the regex fallback works for all formats. TreeSitter gives better detection for complex constructs (nested objects, multi-line values and so on).
 
 Install TreeSitter parsers with:
 ```vim

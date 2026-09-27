@@ -44,6 +44,8 @@ By default, files with more than 5000 lines are skipped. Adjust with:
 require('camouflage').setup({ max_lines = 10000 })
 ```
 
+`max_lines = false` turns the check off. `nil` doesn't, since it leaves the default in place.
+
 ### 4. Ensure setup() was called
 
 ```lua
@@ -88,7 +90,7 @@ require('camouflage').setup({
 
 ### Terraform/HCL files
 
-Variable references (`var.xxx`, `local.xxx`) are intentionally skipped — only literal values are masked.
+Variable references (`var.xxx`, `local.xxx`) are skipped on purpose. Only literal values are masked.
 
 ## Performance Issues
 
@@ -104,8 +106,10 @@ If a large file took **seconds** to open, update: that was a bug in the check
 result store fixed in 0.14.1. A 3000-line `.env` went from about 4.7s to about
 50ms.
 
-The other lever is the checks. They run per value, and turning them off roughly
-halves a full pass:
+The other lever is the checks. They run per value, and most of a full pass is
+spent in them: on a laptop a 3000-line `.env` took 46 ms per pass with them and
+11 ms without.
+
 
 ```lua
 require('camouflage').setup({
@@ -153,7 +157,7 @@ require('camouflage').setup({
 The Snacks.nvim integration is always enabled when Snacks is detected. If preview buffers aren't masked:
 
 1. Verify snacks.nvim is installed
-2. Check debug logs — enable `debug = true` and check `:messages`
+2. Check the debug logs: enable `debug = true` and look at `:messages`
 
 ## Completion Showing Secrets
 
@@ -170,7 +174,7 @@ require('camouflage').setup({
 ## Buffer-local Settings Not Applying
 
 1. Set buffer variables **before** entering the buffer, or call `:CamouflageRefresh` after
-2. Use correct variable names — `vim.b.camouflage_enabled` (not `vim.b.camouflage.enabled`)
+2. Use the right variable names: `vim.b.camouflage_enabled`, not `vim.b.camouflage.enabled`
 
 ## Have I Been Pwned Not Working
 
@@ -214,9 +218,10 @@ This shows:
 
 ### Common issues
 
-- Missing `version: 1` field (required)
+- Missing `version: 1` field (required, the file isn't applied without it)
 - Unknown keys (typos in option names)
-- Wrong types (e.g., string where boolean expected)
+- Wrong types (a string where a boolean is expected). The value is dropped with a warning and its default applies
+- An unquoted value with ` #` in it: YAML reads that as the start of a comment, so quote it (`'#'`)
 - YAML syntax errors
 
 ### Watcher not detecting changes
@@ -267,13 +272,13 @@ Debug logs include:
 ### View parsed variables
 
 ```lua
-:lua print(vim.inspect(require('camouflage.state').get_variables(0)))
+:lua print(vim.inspect(require('camouflage.state').get_variables(vim.api.nvim_get_current_buf())))
 ```
 
 ### View buffer state
 
 ```lua
-:lua print(vim.inspect(require('camouflage.state').get_buffer(0)))
+:lua print(vim.inspect(require('camouflage.state').get_buffer(vim.api.nvim_get_current_buf())))
 ```
 
 ### View effective config
@@ -295,5 +300,5 @@ The project provides issue templates for bug reports and feature requests.
 
 ## See Also
 
-- [[Configuration]] — Full configuration reference
-- [[Architecture]] — Internal architecture details
+- [[Configuration]]: Full configuration reference
+- [[Architecture]]: Internal architecture details

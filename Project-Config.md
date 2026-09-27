@@ -39,7 +39,7 @@ enabled: true
 debug: false
 auto_enable: true
 debounce_ms: 150
-max_lines: 5000
+max_lines: 5000               # false = no limit
 
 # Appearance
 style: stars                  # 'text' | 'dotted' | 'stars' | 'scramble'
@@ -83,11 +83,10 @@ yank:
   confirm: true
 
 # Have I Been Pwned
+# auto_check, check_on_save and check_on_change are ignored here unless the
+# file is trusted (project_config.secure = true), since they send requests
 pwned:
   enabled: true
-  auto_check: true
-  check_on_save: true
-  check_on_change: true
   show_sign: true
   show_virtual_text: true
   show_line_highlight: true
@@ -95,8 +94,20 @@ pwned:
 # Integrations
 integrations:
   telescope: true
+  picker_results: true
+  quickfix: true
+  diff: true
+  fzf: true
+  mini_pick: true
   cmp:
     disable_in_masked: true
+  blink:
+    disable_in_masked: true
+
+# Masking in :terminal buffers
+terminal:
+  enabled: false
+  keys: sensitive               # sensitive | all
 
 # Workspace audit
 audit:
@@ -154,7 +165,16 @@ checks:
 #     label: team
 ```
 
-> **Note:** The `project_config` section itself cannot be set in the project config (to avoid self-referencing loops). Runtime Lua functions also cannot be loaded from project config; custom check entries under `checks.<name>` are data only.
+> **Note:** The `project_config` section itself cannot be set in the project config (to avoid self-referencing loops), and neither can `shield`, so a cloned repository can't lock your editor. Runtime Lua functions also cannot be loaded from project config, and custom check entries under `checks.<name>` are data only.
+
+### YAML details
+
+Neovim has no YAML decoder of its own, so camouflage reads the file with a small parser of its own. It covers what a config file needs:
+
+- `key: value`, nested blocks by indentation, `- item` lists and `[a, b]` inline lists
+- strings with or without quotes, numbers, `true` / `false`
+- `null`, `Null`, `NULL` and `~` mean the option isn't set, so its default applies
+- a `#` after a space starts a comment (`style: dotted # for demos`), while a `#` inside quotes or right after a character (`color: "#fff"`, `url: a#b`) stays part of the value
 
 ## Merge Precedence
 
@@ -170,24 +190,23 @@ Configuration is merged in this order (later overrides earlier):
 4. Buffer-local overrides (vim.b.camouflage_*)
 ```
 
-This means project config overrides your personal `setup()` settings. This is intentional — it allows project maintainers to enforce settings for the team.
+This means project config overrides your personal `setup()` settings. That's on purpose, so project maintainers can set things for the team.
+
+Values changed while Neovim runs are kept when the project config reloads: `:CamouflageToggle`, `:CamouflagePresent`, `:CamouflageExpiryToggle`, `:CamouflageWeakSecretToggle` and `require('camouflage.config').set()`.
 
 ## File Discovery
 
-camouflage.nvim searches for `.camouflage.yaml` upward from the current file using:
+The global config comes from the nearest `.camouflage.yaml` in the working directory or above it.
 
-```lua
-vim.fn.findfile('.camouflage.yaml', '.;')
-```
-
-This means it starts from the current directory and walks up to the filesystem root.
+Each buffer is also checked against its own repository: the nearest `.camouflage.yaml` above the file's directory. A file in another repository gets that repository's config, and a file with no project config above it doesn't inherit the one from the working directory.
 
 ## Validation
 
 The project config is validated against `config.defaults`:
-- Unknown keys are rejected with a warning
-- Type mismatches are reported
-- The `version: 1` field is required
+- Unknown top-level keys are rejected with a warning
+- A value whose type doesn't match its default is dropped with a warning, at the top level and below it (`yank.auto_clear_seconds: soon`, `integrations.cmp: false`). The rest of the table is kept
+- The `version: 1` field is required, and a file without it isn't applied at all
+- A project file that turns masking off (`enabled: false`), or can leave values unmasked another way (`auto_enable: false`, a `max_lines` below the default, `policy.enabled: false`, `policy.default_action: ignore`, a policy rule or terminal path ignore that matches every value), gets a warning with its path
 
 Validation errors are shown as notifications when `project_config.notify = true` (default).
 
@@ -233,7 +252,7 @@ require('camouflage').setup({
 |---------|-------------|
 | `auto` | Uses both `fs` and `autocmd` (recommended) |
 | `fs` | Uses libuv `fs_event` for native filesystem watching |
-| `autocmd` | Uses `BufWritePost` autocmd to detect saves |
+| `autocmd` | Uses `BufWritePost`, `BufDelete` and `BufNewFile` on the file |
 | `both` | Uses both backends simultaneously |
 
 ### Status Commands
@@ -245,7 +264,7 @@ require('camouflage').setup({
 
 ## JSON Schema
 
-A JSON Schema is provided for editor validation:
+A JSON Schema is provided for editor validation. It describes every option a project file can set, and the template `:CamouflageInit` writes passes it:
 
 ```
 https://raw.githubusercontent.com/zeybek/camouflage.nvim/main/schemas/camouflage-project-config.schema.json
@@ -259,8 +278,8 @@ Add this comment at the top of your `.camouflage.yaml` for IDE support:
 
 ## See Also
 
-- [[Configuration]] — Full configuration reference
-- [[Buffer Local Config]] — Per-buffer overrides (layer 4)
-- [[Workspace Audit]] — `audit` configuration
-- [[Rule Based Policy]] — `policy` configuration
-- [[Weak Secret Check]] — `checks.weak_secret` configuration
+- [[Configuration]]: Full configuration reference
+- [[Buffer Local Config]]: Per-buffer overrides (layer 4)
+- [[Workspace Audit]]: `audit` configuration
+- [[Rule Based Policy]]: `policy` configuration
+- [[Weak Secret Check]]: `checks.weak_secret` configuration

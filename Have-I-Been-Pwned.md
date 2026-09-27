@@ -5,7 +5,7 @@ camouflage.nvim can check your masked passwords against the [Have I Been Pwned](
 ## Requirements
 
 - **Neovim 0.10+** (uses `vim.system()` for async execution)
-- **curl** — for API requests
+- **curl**: for API requests
 
 SHA-1 hashing is done in-process with camouflage's bundled pure-Lua implementation. No `sha1sum`, `openssl`, or shell hashing command is required.
 
@@ -41,9 +41,9 @@ require('camouflage').setup({
   checks = {
     pwned = {
       enabled = true,               -- Feature toggle
-      auto_check = true,            -- Check on BufEnter
-      check_on_save = true,         -- Check when saving file
-      check_on_change = true,       -- Check on text changes (debounced)
+      auto_check = false,           -- Network check on BufEnter (opt in)
+      check_on_save = false,        -- Network check when saving (opt in)
+      check_on_change = false,      -- Network check on text changes (opt in)
       show_sign = true,             -- Show sign column indicator
       show_virtual_text = true,     -- Show virtual text with breach count
       show_line_highlight = true,   -- Highlight the entire line
@@ -59,14 +59,16 @@ require('camouflage').setup({
 
 The legacy top-level `pwned = { ... }` key is still supported and is mirrored into `checks.pwned`.
 
+Checks only run when you ask for them by default. The three automatic ones send a request every time they fire, so they're off until you turn them on. A `.camouflage.yaml` can't turn them on unless it is trusted (`project_config.secure = true` and `:trust`), so a cloned repository can't make your editor send requests.
+
 ### Configuration Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `enabled` | `boolean` | `true` | Enable/disable the entire HIBP feature |
-| `auto_check` | `boolean` | `true` | Automatically check when entering a buffer |
-| `check_on_save` | `boolean` | `true` | Check after saving the file |
-| `check_on_change` | `boolean` | `true` | Check on text changes (500ms debounce) |
+| `auto_check` | `boolean` | `false` | Check automatically when entering a buffer (network, opt in) |
+| `check_on_save` | `boolean` | `false` | Check after saving the file (network, opt in) |
+| `check_on_change` | `boolean` | `false` | Check on text changes, 500ms after the last one (network, opt in) |
 | `show_sign` | `boolean` | `true` | Show indicator in sign column |
 | `show_virtual_text` | `boolean` | `true` | Show breach count as virtual text |
 | `show_line_highlight` | `boolean` | `true` | Highlight the line background |
@@ -91,9 +93,9 @@ The legacy top-level `pwned = { ... }` key is still supported and is mirrored in
 
 When a password is found in breaches, three indicators are shown:
 
-1. **Sign column** — An `!` (or custom character) appears in the sign column
-2. **Virtual text** — Shows the breach count, e.g., `PWNED (52.3M)`
-3. **Line highlight** — The entire line gets a reddish background (`#3d1f1f`)
+1. an `!` (or your `sign_text`) in the sign column
+2. the breach count as virtual text, for example `PWNED (52.3M)`
+3. a reddish background on the whole line (`#3d1f1f`)
 
 ### Highlight Groups
 
@@ -142,16 +144,15 @@ require('camouflage').setup({
 })
 ```
 
-To disable only auto-checking (manual only):
+To have values checked without running a command, turn the automatic checks on in your own config:
 
 ```lua
 require('camouflage').setup({
   checks = {
     pwned = {
-      enabled = true,
-      auto_check = false,
-      check_on_save = false,
-      check_on_change = false,
+      auto_check = true,       -- on BufEnter
+      check_on_save = true,    -- after :write
+      check_on_change = false, -- on every edit, 500ms after the last one
     },
   },
 })
@@ -159,6 +160,6 @@ require('camouflage').setup({
 
 ## See Also
 
-- [[Commands and Keymaps]] — HIBP commands and suggested keybindings
-- [[Configuration]] — Full configuration reference
-- [[Weak Secret Check]] — offline local weak-secret hints
+- [[Commands and Keymaps]]: HIBP commands and suggested keybindings
+- [[Configuration]]: Full configuration reference
+- [[Weak Secret Check]]: offline local weak-secret hints

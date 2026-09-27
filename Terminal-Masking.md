@@ -92,6 +92,6 @@ Masks are produced while the screen is drawn, for the rows on screen only, so sc
 
 ## See Also
 
-- [[Presentation Mode]] — turns this on for the duration of a demo
-- [[Security Model]] — the full list of what is and is not covered
-- [[Weak Secret Check]] — where the sensitive key list comes from
+- [[Presentation Mode]]: turns this on for the duration of a demo
+- [[Security Model]]: the full list of what is and is not covered
+- [[Weak Secret Check]]: where the sensitive key list comes from

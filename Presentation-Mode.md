@@ -13,9 +13,9 @@ Presentation mode is one command that puts the session into a known state, and o
 
 While it is on:
 
-- masking is on globally, including in buffers carrying `vim.b.camouflage_enabled = false`
+- masking is on globally, including in buffers carrying `vim.b.camouflage_enabled = false` and in files of another repository whose project config says `enabled: false`
 - any revealed line is hidden and follow cursor is stopped
-- `:CamouflageReveal` and `:CamouflageFollowCursor` refuse with a message that says how to leave
+- `:CamouflageReveal`, `:CamouflageFollowCursor` and `:CamouflageToggle` refuse with a message that says how to leave. So do the Lua functions behind them (`disable()`, `toggle()`, `reveal.reveal_line()`, `start_follow_cursor()`), so a keymap written against the API can't get past it either
 - terminal masking is on, see [[Terminal Masking]]
 
 Leaving it restores all of that: the global switch as it was, the terminal option as it was, the buffer-local overrides that were cleared, and follow cursor if it had been running.
@@ -78,11 +78,11 @@ present.status()     -- 'off' or 'on, N masked buffers'
 A keymap for it:
 
 ```lua
-vim.keymap.set('n', '<leader>cP', '<cmd>CamouflagePresent<cr>', { desc = 'Presentation Mode' })
+vim.keymap.set('n', '<leader>mp', '<cmd>CamouflagePresent<cr>', { desc = 'Presentation Mode' })
 ```
 
 ## See Also
 
-- [[Terminal Masking]] — what it turns on in terminal buffers
-- [[Security Model]] — what masking protects against, and what it does not
-- [[Commands and Keymaps]] — every command
+- [[Terminal Masking]]: what it turns on in terminal buffers
+- [[Security Model]]: what masking protects against, and what it does not
+- [[Commands and Keymaps]]: every command

@@ -2,7 +2,7 @@
 
 For file formats not covered by the built-in parsers (env, json, yaml, toml, properties, netrc, xml, http, hcl, dockerfile), you can register your own parser at runtime. Three levels of integration are supported, from a one-line regex shortcut to a full TreeSitter-backed parser.
 
-If you only need a quick regex over an unsupported file type, see [[Custom Patterns]] instead — it's a thin config-only path. **Custom Parsers** is the programmatic API for plugin authors and power users.
+If you only need a quick regex over an unsupported file type, see [[Custom Patterns]] instead, which is config only. **Custom Parsers** is the programmatic API for plugin authors and power users.
 
 ## Why a Custom Parser?
 
@@ -13,7 +13,7 @@ If you only need a quick regex over an unsupported file type, see [[Custom Patte
 | Implement a stateful parser with full Lua logic | `register_parser` (below) |
 | Leverage TreeSitter for structured parsing | `register_parser` with `treesitter` field |
 
-## Quick Start — Pattern Parser
+## Quick Start: Pattern Parser
 
 For simple `key = value` style formats, `register_pattern` wraps a Lua pattern in a parser:
 
@@ -80,7 +80,7 @@ require('camouflage').register_parser({
 | `filetypes` | `string[]` | no | Vim filetypes to match (e.g. `{'json', 'jsonc'}`) |
 | `file_patterns` | `string[]` | no | Basename globs (e.g. `{'*.kdl', 'Dockerfile*'}`) |
 | `priority` | `integer` | no | Higher priority wins when multiple parsers match (default `50`) |
-| `treesitter` | `table` | no | `{ lang, query, query_file }` — see below |
+| `treesitter` | `table` | no | `{ lang, query, query_file }`, see below |
 
 ## TreeSitter-Backed Parser
 
@@ -114,7 +114,7 @@ The `treesitter.query` is stored in the in-memory query registry and overrides a
 |---|---|
 | `require('camouflage').register_parser(spec)` | Register a full parser (see fields above) |
 | `require('camouflage').register_pattern(spec)` | Shorthand for a Lua-pattern based parser |
-| `require('camouflage').unregister_parser(name)` | Remove a parser; works on builtins too |
+| `require('camouflage').unregister_parser(name)` | Remove a parser, builtins included |
 | `require('camouflage').list_parsers()` | List all currently registered parsers |
 | `require('camouflage').get_parser(name)` | Look up a parser by name |
 | `:CamouflageParsers` | Inspect the live registry from a command line |
@@ -123,8 +123,8 @@ The `treesitter.query` is stored in the in-memory query registry and overrides a
 
 When opening a file, the plugin picks a parser in this order:
 
-1. `config.patterns` (the built-in defaults the plugin ships with — `.env*` → env, `*.json` → json, etc.)
-2. Parsers registered with metadata (`filetypes` / `file_patterns`), sorted by priority desc; ties broken by user-registered > builtin
+1. `config.patterns` (the defaults the plugin ships with: `.env*` for env, `*.json` for json and so on)
+2. Parsers registered with metadata (`filetypes` / `file_patterns`), sorted by priority, highest first, with a user-registered parser ahead of a builtin one on a tie
 3. `config.custom_patterns` (regex parsers from setup)
 
 If your registered parser doesn't fire, check `:CamouflageParsers` to see what's registered and confirm your `file_patterns` actually match the buffer's basename.
@@ -145,7 +145,7 @@ require('camouflage').register_parser({
 
 ## See Also
 
-- [[Custom Patterns]] — simpler config-only regex path
-- [[Events and Hooks]] — `variable_detected` hook to filter or augment parsed values
-- [[TreeSitter]] — TreeSitter query syntax and file-based queries
-- [[API]] — full Lua API reference
+- [[Custom Patterns]]: simpler config-only regex path
+- [[Events and Hooks]]: `variable_detected` hook to filter or augment parsed values
+- [[TreeSitter]]: TreeSitter query syntax and file-based queries
+- [[API]]: full Lua API reference

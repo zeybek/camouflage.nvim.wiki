@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- **Neovim 0.9+** (0.10+ for Have I Been Pwned feature)
+- **Neovim 0.9+** (Have I Been Pwned needs 0.10+ and `curl`)
 - Optional: TreeSitter parsers for enhanced detection (JSON, YAML, TOML, XML, HTTP, HCL, Dockerfile)
 
 ## Installation
@@ -12,16 +12,18 @@
 ```lua
 {
   'zeybek/camouflage.nvim',
-  event = 'VeryLazy',
+  event = { 'BufReadPre', 'BufNewFile' },
   opts = {},
   keys = {
-    { '<leader>ct', '<cmd>CamouflageToggle<cr>', desc = 'Toggle Camouflage' },
-    { '<leader>cr', '<cmd>CamouflageReveal<cr>', desc = 'Reveal Line' },
-    { '<leader>cy', '<cmd>CamouflageYank<cr>', desc = 'Yank Value' },
-    { '<leader>cf', '<cmd>CamouflageFollowCursor<cr>', desc = 'Follow Cursor' },
+    { '<leader>mt', '<cmd>CamouflageToggle<cr>', desc = 'Toggle Camouflage' },
+    { '<leader>mr', '<cmd>CamouflageReveal<cr>', desc = 'Reveal Line' },
+    { '<leader>my', '<cmd>CamouflageYank<cr>', desc = 'Yank Value' },
+    { '<leader>mf', '<cmd>CamouflageFollowCursor<cr>', desc = 'Follow Cursor' },
   },
 }
 ```
+
+`BufReadPre`/`BufNewFile` loads it as the first file opens, so no buffer is drawn before it's masked. `VeryLazy` works too, but a file opened at startup can show for a moment before the first pass. The keys sit under `<leader>m` because LazyVim and AstroNvim already use `<leader>c`.
 
 ### packer.nvim
 
@@ -52,6 +54,16 @@ add({
 })
 require('camouflage').setup()
 ```
+
+### rocks.nvim
+
+camouflage.nvim is [on LuaRocks](https://luarocks.org/modules/zeybek/camouflage.nvim):
+
+```vim
+:Rocks install camouflage.nvim
+```
+
+Then call `require('camouflage').setup()` from your config.
 
 ### Manual Installation
 
@@ -155,12 +167,12 @@ require('camouflage').setup({
 
 ## Next Steps
 
-- [[Configuration]] — Explore all available options
-- [[Commands and Keymaps]] — Set up keybindings
-- [[Security Model]] — Understand what visual masking does and does not protect
-- [[Supported File Formats]] — See all supported file types
-- [[Workspace Audit]] — Scan a repository without exposing plaintext values
-- [[Rule Based Policy]] — Ignore noisy values or force-mask important keys
-- [[Integrations]] — Pickers, quickfix, diffs, completion and Lualine
-- [[Presentation Mode]] — One command for a demo
-- [[Terminal Masking]] — Opt-in masking for command output
+- [[Configuration]]: Explore all available options
+- [[Commands and Keymaps]]: Set up keybindings
+- [[Security Model]]: Understand what visual masking does and does not protect
+- [[Supported File Formats]]: See all supported file types
+- [[Workspace Audit]]: Scan a repository without exposing plaintext values
+- [[Rule Based Policy]]: Ignore noisy values or force-mask important keys
+- [[Integrations]]: Pickers, quickfix, diffs, completion and Lualine
+- [[Presentation Mode]]: One command for a demo
+- [[Terminal Masking]]: Opt-in masking for command output

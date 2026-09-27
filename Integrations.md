@@ -19,8 +19,9 @@ require('camouflage').setup({
 ### How It Works
 
 1. Listens for `User TelescopePreviewerLoaded` events
-2. When a preview buffer loads a supported file, masking is automatically applied
-3. Masking is applied using the same parsers and styles as regular buffers
+2. The preview is a scratch buffer with no name, so the file's path is taken from the event (`data.bufname`)
+3. Telescope reads the file after the event fires, so the buffer is decorated again as its lines arrive
+4. Masking uses the same parsers and styles as regular buffers
 
 ### Requirements
 
@@ -28,7 +29,7 @@ require('camouflage').setup({
 
 ## Snacks.nvim (Picker)
 
-camouflage.nvim automatically masks values in [Snacks.nvim](https://github.com/folke/snacks.nvim) picker preview buffers. This integration is **always enabled** when Snacks.nvim is detected — no configuration needed.
+camouflage.nvim automatically masks values in [Snacks.nvim](https://github.com/folke/snacks.nvim) picker preview buffers. This integration is **always enabled** when Snacks.nvim is detected, with nothing to configure.
 
 ### How It Works
 
@@ -47,7 +48,7 @@ A preview is one thing, the result list is another. A grep hit carries the
 matched line as text, and the picker draws that itself, so the value used to sit
 in the list even though the preview below it was masked.
 
-Rows whose file a parser handles are now masked before they reach the list:
+Rows whose file a parser handles are masked:
 
 ```text
  󰈔 .env:1 API_KEY=*******************************
@@ -56,6 +57,8 @@ Rows whose file a parser handles are now masked before they reach the list:
 
 - Snacks: the file formatter every source draws rows with
 - Telescope: the vimgrep entry maker
+- fzf-lua: its list is drawn by `fzf` in a terminal, so the rows (`path:line:col:text`) are covered on screen while that terminal is drawn. `integrations.fzf = false` turns this off with the previews
+- mini.pick: rows are covered right after the picker draws them, and so is the preview window title, which mini.pick builds from the same row. `integrations.mini_pick = false` turns this off with the previews
 
 The item keeps the real line, so opening the hit, yanking it or sending it to
 the quickfix list still work on the real text.
@@ -71,6 +74,12 @@ require('camouflage').setup({
 Because a row is one line without the file's structure around it, the value is
 found from the line alone (`KEY=value`, `key: value`, an XML element and so on).
 A row can therefore be masked that the full pass would have left visible.
+
+The picker doesn't have to be loaded before camouflage. A picker that isn't
+there when `setup()` runs is hooked as soon as it shows up (lazy.nvim's
+`User LazyLoad`, `:packadd`, or its first window), and setup never loads a picker
+itself. The same goes for the previews of Snacks, Telescope, fzf-lua and
+mini.pick.
 
 ## Quickfix and location lists
 
@@ -98,6 +107,19 @@ require('camouflage').setup({
 
 `:CamouflageAudit` never puts a value in the list in the first place, see
 [[Workspace Audit]].
+
+The message Neovim prints when it jumps to an entry is not covered. After
+`:vimgrep`, `:cfirst`, `:cnext`, `:lexpr` and the like, the command line shows
+`(1 of 3): API_KEY=...` with the real line. It isn't a buffer, so there is
+nothing to draw a mask over. To keep it off the screen:
+
+```vim
+:vimgrep /API_KEY/j **/*.env   " fill the list without jumping
+:silent cfirst                  " jump without the message
+:silent cnext
+```
+
+`:grep` runs an external command, and its output is printed while it runs.
 
 ## Diffs and commit buffers
 
@@ -132,7 +154,8 @@ require('camouflage').setup({
 ## fzf-lua
 
 Previews are masked through `previewer.buffer_or_file:preview_buf_post`, the one
-method every file preview goes through.
+method every file preview goes through. Result rows are covered as described in
+[Picker result rows](#picker-result-rows).
 
 ```lua
 require('camouflage').setup({
@@ -144,8 +167,13 @@ require('camouflage').setup({
 
 ## mini.pick
 
-Previews are masked through `MiniPick.default_preview`, which handles a path or
-an item table.
+Previews are masked through `MiniPick.default_preview`, which handles a path, a
+grep item (`path\0line\0col\0text`) or an item table. A picker copies its
+preview function when it starts, so on `User MiniPickStart` camouflage also wraps
+the one the running picker uses, including a `source.preview` of your own. That
+also covers a picker opened before camouflage hooked mini.pick. Result rows and
+the preview title are covered as described in
+[Picker result rows](#picker-result-rows).
 
 ```lua
 require('camouflage').setup({
@@ -255,6 +283,8 @@ require('lualine').setup({
 
 ### Example Output
 
+With `show_count = true`:
+
 | State | Output |
 |-------|--------|
 | Enabled, 5 masked | ` 5` |
@@ -265,11 +295,11 @@ require('lualine').setup({
 
 ### Visibility
 
-The component is only visible when the current buffer is a supported file type. For non-supported files, it returns an empty string and lualine hides it.
+The component is only visible when the current buffer is a supported file type. For non-supported files, it returns an empty string and lualine hides it. "Disabled" means disabled for the current buffer, so `vim.b.camouflage_enabled = false` or the buffer's project config turning masking off count too.
 
 ## See Also
 
-- [[Configuration]] — Integration configuration options
-- [[Terminal Masking]] — masking values printed in `:terminal`
-- [[Presentation Mode]] — one command that turns the lot on
-- [[Getting Started]] — Basic setup including integrations
+- [[Configuration]]: Integration configuration options
+- [[Terminal Masking]]: masking values printed in `:terminal`
+- [[Presentation Mode]]: one command that turns the lot on
+- [[Getting Started]]: Basic setup including integrations

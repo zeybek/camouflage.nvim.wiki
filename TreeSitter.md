@@ -24,7 +24,7 @@ Each TreeSitter-capable parser follows this strategy:
 4. **Build ParsedVariable list** from the captures
 5. **If TreeSitter is unavailable**, fall back to regex-based parsing
 
-You don't need to install TreeSitter parsers — regex fallback works for all formats. But TreeSitter provides better results for complex files.
+You don't need to install TreeSitter parsers, since the regex fallback works for all formats. TreeSitter gives better results for complex files.
 
 ## Installing TreeSitter Parsers
 
@@ -113,7 +113,7 @@ Create a file in your Neovim config directory:
 ~/.config/nvim/after/queries/<lang>/camouflage.scm
 ```
 
-Example — Only mask keys containing "secret", "password", or "key":
+For example, to mask only keys containing "secret", "password" or "key":
 
 ```scheme
 (pair
@@ -168,6 +168,6 @@ require('camouflage').setup({ debug = true })
 
 ## See Also
 
-- [[Supported File Formats]] — All supported file types
-- [[Custom Patterns]] — Regex-based custom patterns for unsupported types
-- [[Custom Parsers]] — Runtime parser and inline TreeSitter query registration
+- [[Supported File Formats]]: All supported file types
+- [[Custom Patterns]]: Regex-based custom patterns for unsupported types
+- [[Custom Parsers]]: Runtime parser and inline TreeSitter query registration

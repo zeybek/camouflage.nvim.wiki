@@ -3,7 +3,7 @@
 For file types not supported by the built-in parsers, you can define custom detection patterns using Lua patterns.
 
 > **Note:** `config.patterns` and runtime parsers take priority over custom patterns. If a file already matches a configured parser (for example `.json` or `.env`) or a parser registered with `register_parser`, the custom pattern will not be used for that file.
-> Custom patterns are opt-in for unsupported filenames; for example, `*.myconfig` files are ignored until a matching `custom_patterns` entry is configured.
+> Custom patterns are opt-in for unsupported filenames. A `*.myconfig` file, for example, is ignored until a matching `custom_patterns` entry is configured.
 
 ## Basic Usage
 
@@ -144,6 +144,6 @@ Custom patterns use [Lua patterns](https://www.lua.org/pil/20.2.html), not regul
 
 ## See Also
 
-- [[Supported File Formats]] — Built-in parsers
-- [[Custom Parsers]] — Runtime parser registration for reusable parser logic
-- [[Configuration]] — Full config reference
+- [[Supported File Formats]]: Built-in parsers
+- [[Custom Parsers]]: Runtime parser registration for reusable parser logic
+- [[Configuration]]: Full config reference

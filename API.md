@@ -39,6 +39,8 @@ Toggle camouflage on/off.
 require('camouflage').toggle()
 ```
 
+While [[Presentation Mode]] is on, `disable()`, `toggle()`, `reveal.reveal_line()` and `start_follow_cursor()` refuse with a message, the same as the commands behind them.
+
 ### `is_initialized()`
 
 Whether `setup()` has run. A lazy spec with no `opts` and no `config` leaves the
@@ -73,7 +75,7 @@ The current plugin version string.
 
 ```lua
 print(require('camouflage').version)
--- "0.11.0"
+-- a string such as "0.17.2"
 ```
 
 ## Reveal API
@@ -417,10 +419,11 @@ See [[Events and Hooks]] for the full list of available events.
 
 ### `project_config_status()`
 
-Get the current project config load status. Shows the loaded file path, parsed settings, and any errors.
+Get the current project config load status: whether a file was loaded, its path, and the parse or validation errors.
 
 ```lua
-require('camouflage').project_config_status()
+local status = require('camouflage').project_config_status()
+-- { loaded = true, path = '/repo/.camouflage.yaml', errors = {} }
 ```
 
 ### `project_config_refresh()`
@@ -433,10 +436,11 @@ require('camouflage').project_config_refresh()
 
 ### `project_config_watch_status()`
 
-Get the status of the config file watcher (which backends are active, watched roots, etc.).
+Get the status of the config file watcher: whether it's on, the backend, how many roots are watched and when the last change event came in.
 
 ```lua
-require('camouflage').project_config_watch_status()
+local watch = require('camouflage').project_config_watch_status()
+-- watch.enabled, watch.backend, watch.root_count, watch.last_event_at
 ```
 
 ### `init_project_config(opts?)`
@@ -455,13 +459,13 @@ For debugging, you can inspect the internal state directly:
 ### View parsed variables for current buffer
 
 ```lua
-:lua print(vim.inspect(require('camouflage.state').get_variables(0)))
+:lua print(vim.inspect(require('camouflage.state').get_variables(vim.api.nvim_get_current_buf())))
 ```
 
 ### View buffer state
 
 ```lua
-:lua print(vim.inspect(require('camouflage.state').get_buffer(0)))
+:lua print(vim.inspect(require('camouflage.state').get_buffer(vim.api.nvim_get_current_buf())))
 ```
 
 ### View effective config
@@ -488,9 +492,9 @@ Variables detected by parsers have this structure:
 
 ## See Also
 
-- [[Events and Hooks]] — Full event reference
-- [[Custom Parsers]] — Parser registration details
-- [[Custom Check API]] — Check registration details
-- [[Workspace Audit]] — Audit module usage
-- [[Configuration]] — Configuration options
-- [[Architecture]] — Internal code flow
+- [[Events and Hooks]]: Full event reference
+- [[Custom Parsers]]: Parser registration details
+- [[Custom Check API]]: Check registration details
+- [[Workspace Audit]]: Audit module usage
+- [[Configuration]]: Configuration options
+- [[Architecture]]: Internal code flow

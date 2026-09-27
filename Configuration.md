@@ -1,6 +1,6 @@
 # Configuration
 
-camouflage.nvim is configured through the `setup()` function. All options are optional — the plugin works with zero configuration.
+camouflage.nvim is configured through the `setup()` function. Every option is optional, and the plugin works with zero configuration.
 
 ## Full Configuration Reference
 
@@ -10,8 +10,8 @@ require('camouflage').setup({
   enabled = true,              -- Enable/disable the plugin
   debug = false,               -- Enable verbose debug logging
   auto_enable = true,          -- Automatically mask on file open
-  debounce_ms = 150,           -- Masking delay in ms (0 = instant)
-  max_lines = 5000,            -- Skip files larger than this
+  debounce_ms = 150,           -- Delay before the full re-parse, edited rows are masked right away
+  max_lines = 5000,            -- Skip files larger than this, false = no limit
 
   -- Appearance
   style = 'stars',             -- 'text' | 'dotted' | 'stars' | 'scramble'
@@ -22,14 +22,14 @@ require('camouflage').setup({
 
   -- Custom colors (overrides highlight_group when set)
   colors = {
-    foreground = '#808080',       -- Text color (hex or color name)
-    background = 'transparent',   -- Background ('transparent' or hex)
+    foreground = '#808080',       -- Text color (six-digit hex or color name)
+    background = 'transparent',   -- Background ('transparent', hex or color name)
     bold = false,
     italic = false,
   },
 
-  -- Which files each parser handles. Replacing this list replaces the
-  -- built-in mapping; see [[Custom Patterns]] to add to it instead.
+  -- Extra files for a parser. A list you set replaces this one, and every
+  -- parser still brings its own file patterns, so builtin formats stay masked.
   patterns = {
     { file_pattern = { '.env*', '*.env', '.envrc' }, parser = 'env' },
     { file_pattern = { '*.sh' }, parser = 'env' },
@@ -71,8 +71,8 @@ require('camouflage').setup({
     picker_results = true,         -- Mask matched lines in picker result rows
     quickfix = true,               -- Mask matched lines in quickfix/location lists
     diff = true,                   -- Mask values in diff and commit buffers
-    fzf = true,                    -- Mask fzf-lua previews
-    mini_pick = true,              -- Mask mini.pick previews
+    fzf = true,                    -- Mask fzf-lua previews and result rows
+    mini_pick = true,              -- Mask mini.pick previews, result rows and title
     cmp = {
       disable_in_masked = true,    -- Disable nvim-cmp in masked buffers
     },
@@ -103,7 +103,7 @@ require('camouflage').setup({
   yank = {
     default_register = '+',       -- System clipboard
     notify = true,                -- Show notification after copy
-    auto_clear_seconds = 30,      -- Auto-clear clipboard (nil to disable)
+    auto_clear_seconds = 30,      -- Auto-clear the register, 0 keeps it
     confirm = true,               -- Require confirmation before copying
     confirm_message = 'Copy value of "%s" to clipboard?',
   },
@@ -112,9 +112,9 @@ require('camouflage').setup({
   -- `pwned` is kept for compatibility and is mirrored into `checks.pwned`.
   pwned = {
     enabled = true,
-    auto_check = true,            -- Check on BufEnter
-    check_on_save = true,         -- Check on BufWritePost
-    check_on_change = true,       -- Check on TextChanged with debounce
+    auto_check = false,           -- Network check on BufEnter (opt in)
+    check_on_save = false,        -- Network check on BufWritePost (opt in)
+    check_on_change = false,      -- Network check on TextChanged (opt in)
     show_sign = true,             -- Show sign column indicator
     show_virtual_text = true,     -- Show virtual text with breach count
     show_line_highlight = true,   -- Highlight the line
@@ -247,7 +247,7 @@ require('camouflage').setup({
 | `debug` | `boolean` | `false` | Enable verbose debug logging (view with `:messages`) |
 | `auto_enable` | `boolean` | `true` | Automatically mask values when opening supported files |
 | `debounce_ms` | `number` | `150` | Delay (ms) before the buffer is re-parsed after a change. Edited rows do not wait for it, see below |
-| `max_lines` | `number` | `5000` | Skip masking for files larger than this many lines (performance guard) |
+| `max_lines` | `number \| false` | `5000` | Skip masking for files larger than this many lines (performance guard). `false` turns the check off, `nil` can't, since it doesn't override the default |
 
 ### What `debounce_ms` does
 
@@ -276,16 +276,16 @@ no longer buys you anything in terms of exposure.
 | `stars` | Replace with mask character | `my_secret` → `*********` |
 | `dotted` | Replace with bullet character | `my_secret` → `•••••••••` |
 | `text` | Replace with fixed text | `my_secret` → `************************` |
-| `scramble` | Deterministic character shuffle | `my_secret` → `ms_yecert` |
+| `scramble` | Deterministic character shuffle | `my_secret` → `m_ryecest` |
 
-The `scramble` style preserves the first and last characters, using a deterministic Fisher-Yates shuffle seeded by the content. This means the same value always produces the same scrambled output.
+The `scramble` style keeps the first and last characters and shuffles the rest with a Fisher-Yates shuffle seeded by the content, so the same value always gives the same output.
 
 `scramble` is cosmetic, not protective: it leaks the value length and character set. Use `stars`, `dotted`, or `text` when you want lower on-screen exposure.
 
 ### Mask Character
 
 ```lua
-mask_char = '*'    -- Used by 'stars' style (default)
+mask_char = '*'    -- Used by the 'stars' style (default). 'dotted' always uses •
 mask_char = '#'    -- Use hash instead
 mask_char = 'X'    -- Use X instead
 ```
@@ -303,12 +303,14 @@ When `colors` is set, it creates a custom `CamouflageMask` highlight group that 
 
 ```lua
 colors = {
-  foreground = '#808080',      -- Hex color or Vim color name
-  background = 'transparent',  -- 'transparent' or hex color
+  foreground = '#808080',      -- Six-digit hex color or Vim color name
+  background = 'transparent',  -- 'transparent', hex color or color name
   bold = false,
   italic = false,
 }
 ```
+
+Hex colors take six digits. A color Neovim doesn't know (`'#fff'`, a misspelled name) is left out with a warning, and the rest of `colors` still applies.
 
 ## Highlight Groups
 
@@ -337,12 +339,14 @@ vim.api.nvim_set_hl(0, 'CamouflageRevealed', { fg = '#000000', bg = '#ffcc00', b
 
 ## File Patterns
 
-`patterns` maps file globs to parsers. Setting it in `setup()` replaces the
-built-in list rather than extending it, so a partial list turns masking off for
-every format you left out.
+`patterns` maps more file globs to a parser. It is a list, so setting it in
+`setup()` replaces the default list instead of adding to it, but the builtin
+formats stay masked either way: every registered parser brings its own file
+patterns. Use this list to map more files to a parser, and
+`require('camouflage').unregister_parser(name)` to stop masking a builtin format.
 
-To handle an extra format, use `custom_patterns` ([[Custom Patterns]]) or
-register a parser ([[Custom Parsers]]). Both leave the built-in mapping alone.
+To handle a format no parser covers, use `custom_patterns` ([[Custom Patterns]])
+or register a parser ([[Custom Parsers]]).
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -358,11 +362,11 @@ See [[Supported File Formats]] for the full built-in list.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `telescope` | `boolean` | `true` | Mask Telescope preview buffers |
-| `picker_results` | `boolean` | `true` | Mask the matched line in picker result rows (Telescope, Snacks) |
+| `picker_results` | `boolean` | `true` | Mask the matched line in picker result rows (Telescope, Snacks, fzf-lua, mini.pick) |
 | `quickfix` | `boolean` | `true` | Mask the matched line in quickfix and location list rows |
 | `diff` | `boolean` | `true` | Mask values in diff, gitcommit and git buffers |
-| `fzf` | `boolean` | `true` | Mask fzf-lua previews |
-| `mini_pick` | `boolean` | `true` | Mask mini.pick previews |
+| `fzf` | `boolean` | `true` | Mask fzf-lua previews and result rows |
+| `mini_pick` | `boolean` | `true` | Mask mini.pick previews, result rows and the preview title |
 | `cmp.disable_in_masked` | `boolean` | `true` | Turn nvim-cmp off in masked buffers |
 | `blink.disable_in_masked` | `boolean` | `true` | Turn blink.cmp off in masked buffers |
 
@@ -407,16 +411,16 @@ shield never comes down on its own. See [[Screen Shield]].
 
 camouflage.nvim supports multiple configuration layers with the following merge precedence (later overrides earlier):
 
-1. **Defaults** — Built-in default values
-2. **`setup()` options** — Your `require('camouflage').setup({...})` call
-3. **Project config** — `.camouflage.yaml` in the project root
-4. **Buffer-local overrides** — `vim.b.camouflage_*` variables
+1. Defaults, the built-in values
+2. `setup()` options, your `require('camouflage').setup({...})` call
+3. Project config, `.camouflage.yaml` in the project root
+4. Buffer-local overrides, `vim.b.camouflage_*` variables
 
 See [[Project Config]] and [[Buffer Local Config]] for details on layers 3 and 4.
 
 ## Hot Reload
 
-Configuration changes via `config.set()` are applied immediately — the plugin automatically refreshes all visible buffers when settings change.
+Configuration changes via `config.set()` are applied immediately, and the plugin refreshes all visible buffers when settings change.
 
 ## Workspace Audit Options
 
@@ -461,8 +465,8 @@ See [[Weak Secret Check]], [[JWT Expiry Hints]], [[Have I Been Pwned]], and [[Cu
 
 ## See Also
 
-- [[Project Config]] — Repo-level configuration
-- [[Buffer Local Config]] — Per-buffer overrides
-- [[Custom Patterns]] — Define patterns for unsupported file types
-- [[Workspace Audit]] — Redacted workspace scanning
-- [[Rule Based Policy]] — Declarative masking policy
+- [[Project Config]]: Repo-level configuration
+- [[Buffer Local Config]]: Per-buffer overrides
+- [[Custom Patterns]]: Define patterns for unsupported file types
+- [[Workspace Audit]]: Redacted workspace scanning
+- [[Rule Based Policy]]: Declarative masking policy

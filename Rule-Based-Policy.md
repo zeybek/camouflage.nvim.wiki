@@ -35,12 +35,17 @@ require('camouflage').setup({
         id = 'force-client-secrets',
         action = 'mask',
         allow_force = true,
-        key = { 'client[_%.%-]?secret', 'private[_%.%-]?key' },
+        key = {
+          'client[_%.%-]?secret', 'CLIENT[_%.%-]?SECRET',
+          'private[_%.%-]?key', 'PRIVATE[_%.%-]?KEY',
+        },
       },
     },
   },
 })
 ```
+
+Key patterns are case-sensitive, like any Lua pattern: `password` matches `db_password` but not `DB_PASSWORD`. Environment files use upper case, JSON and YAML usually don't, so list both forms when a rule should cover both.
 
 The same policy can live in `.camouflage.yaml`:
 
@@ -62,7 +67,9 @@ policy:
       allow_force: true
       key:
         - client[_%.%-]?secret
+        - CLIENT[_%.%-]?SECRET
         - private[_%.%-]?key
+        - PRIVATE[_%.%-]?KEY
 ```
 
 ## Rule Fields
@@ -72,16 +79,16 @@ policy:
 | `id` | `string` | Stable identifier shown in redacted metadata |
 | `action` | `'mask' \| 'ignore'` | Decision when the rule matches |
 | `allow_force` | `boolean` | Lets a mask rule override path ignores or broad ignore rules |
-| `path` | `string|string[]` | Project-root-relative glob |
-| `basename` | `string|string[]` | Basename glob |
-| `parser` | `string|string[]` | Parser name such as `env`, `json`, `yaml`, `toml`, `hcl` |
-| `key` | `string|string[]` | Lua pattern matched against parsed variable keys |
+| `path` | `string\|string[]` | Project-root-relative glob |
+| `basename` | `string\|string[]` | Basename glob |
+| `parser` | `string\|string[]` | Parser name such as `env`, `json`, `yaml`, `toml`, `hcl` |
+| `key` | `string\|string[]` | Lua pattern matched against parsed variable keys, case-sensitive |
 | `nested` | `boolean` | Match nested-key metadata |
 | `commented` | `boolean` | Match commented-line metadata |
 | `value_length` | `{ min?: number, max?: number }` | Match plaintext length without exposing the value |
-| `value_shape` | `string|string[]` | Safe shape predicate, listed below |
-| `value_prefix` | `string|string[]` | Literal prefix predicate |
-| `value_suffix` | `string|string[]` | Literal suffix predicate |
+| `value_shape` | `string\|string[]` | Safe shape predicate, listed below |
+| `value_prefix` | `string\|string[]` | Literal prefix predicate |
+| `value_suffix` | `string\|string[]` | Literal suffix predicate |
 
 Supported `value_shape` values:
 
@@ -102,6 +109,7 @@ Value predicates inspect the value only to make the decision. Warnings, status o
 Ignore safe operational toggles:
 
 ```yaml
+version: 1
 policy:
   rules:
     - id: ignore-non-secret-flags
@@ -113,6 +121,7 @@ policy:
 Ignore fixture directories but force real-looking secrets back on:
 
 ```yaml
+version: 1
 policy:
   terminal_path_ignores:
     - tests/fixtures/**
@@ -123,9 +132,10 @@ policy:
       key: ['private[_%.%-]?key']
 ```
 
-Mask only specific keys by default:
+Mask only specific keys by default. Everything the rules don't list stays readable, so list every spelling your files use, upper case included:
 
 ```yaml
+version: 1
 policy:
   default_action: ignore
   rules:
@@ -133,10 +143,16 @@ policy:
       action: mask
       key:
         - password
+        - PASSWORD
         - secret
+        - SECRET
         - token
+        - TOKEN
         - api[_%-]*key
+        - API[_%-]*KEY
 ```
+
+A key written another way (`ApiKey`, `Password`) matches none of these and is left unmasked. `default_action: ignore` also makes camouflage warn about the file, since it can leave values unmasked.
 
 ## Status and Audit
 
@@ -167,7 +183,7 @@ policy:
       show_end: 4
     - id: fixed-width
       action: mask
-      key: ['password']
+      key: ['password', 'PASSWORD']
       mask_char: '#'
       mask_length: 10
 ```
@@ -188,6 +204,6 @@ passwords.
 
 ## See Also
 
-- [[Project Config]] — using policy in `.camouflage.yaml`
-- [[Workspace Audit]] — policy-aware audit output
-- [[Configuration]] — full configuration reference
+- [[Project Config]]: using policy in `.camouflage.yaml`
+- [[Workspace Audit]]: policy-aware audit output
+- [[Configuration]]: full configuration reference

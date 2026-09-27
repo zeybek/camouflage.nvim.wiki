@@ -43,7 +43,7 @@ require('camouflage').register_check({
 | `name` | `string` | yes | Stable check name. Must start with a letter and contain only letters, digits, `_`, or `-` |
 | `run` | `function` | yes | Sync form `run(ctx)` or async form `run(ctx, done)` |
 | `async` | `boolean` | no | Defaults to `false` |
-| `priority` | `integer` | no | Defaults to `50`; higher runs first |
+| `priority` | `integer` | no | Defaults to `50`, higher runs first |
 | `default_enabled` | `boolean` | no | Defaults to `true` |
 
 Names are limited to 64 characters and duplicate names are rejected.
@@ -71,7 +71,7 @@ A check can return `nil` for no badge, or a table:
 | Field | Type | Description |
 |---|---|---|
 | `severity` | `'info' \| 'warning' \| 'error'` | Required |
-| `text` | `string` | Badge text; keep it redacted |
+| `text` | `string` | Badge text, keep it redacted |
 | `hl_group` | `string` | Virtual text highlight group |
 | `sign_text` | `string` | Optional sign column text |
 | `sign_hl` | `string` | Optional sign highlight group |
@@ -172,6 +172,6 @@ camouflage.unregister_check('org_policy')
 
 ## See Also
 
-- [[Weak Secret Check]] — built-in offline check
-- [[JWT Expiry Hints]] — built-in local JWT check
-- [[API]] — complete public Lua API
+- [[Weak Secret Check]]: built-in offline check
+- [[JWT Expiry Hints]]: built-in local JWT check
+- [[API]]: complete public Lua API

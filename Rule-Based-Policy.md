@@ -35,17 +35,15 @@ require('camouflage').setup({
         id = 'force-client-secrets',
         action = 'mask',
         allow_force = true,
-        key = {
-          'client[_%.%-]?secret', 'CLIENT[_%.%-]?SECRET',
-          'private[_%.%-]?key', 'PRIVATE[_%.%-]?KEY',
-        },
+        ignore_case = true,
+        key = { 'client[_%.%-]?secret', 'private[_%.%-]?key' },
       },
     },
   },
 })
 ```
 
-Key patterns are case-sensitive, like any Lua pattern: `password` matches `db_password` but not `DB_PASSWORD`. Environment files use upper case, JSON and YAML usually don't, so list both forms when a rule should cover both.
+Key patterns are case-sensitive, like any Lua pattern: `password` matches `db_password` but not `DB_PASSWORD`. Environment files use upper case, JSON and YAML usually don't, so a rule that should cover both sets `ignore_case = true` and writes its patterns in lower case. See [ignore_case](#ignore_case).
 
 The same policy can live in `.camouflage.yaml`:
 
@@ -65,11 +63,10 @@ policy:
     - id: force-client-secrets
       action: mask
       allow_force: true
+      ignore_case: true
       key:
         - client[_%.%-]?secret
-        - CLIENT[_%.%-]?SECRET
         - private[_%.%-]?key
-        - PRIVATE[_%.%-]?KEY
 ```
 
 ## Rule Fields
@@ -83,6 +80,7 @@ policy:
 | `basename` | `string\|string[]` | Basename glob |
 | `parser` | `string\|string[]` | Parser name such as `env`, `json`, `yaml`, `toml`, `hcl` |
 | `key` | `string\|string[]` | Lua pattern matched against parsed variable keys, case-sensitive |
+| `ignore_case` | `boolean` | Also match `key` against the lower-cased key, default `false` |
 | `nested` | `boolean` | Match nested-key metadata |
 | `commented` | `boolean` | Match commented-line metadata |
 | `value_length` | `{ min?: number, max?: number }` | Match plaintext length without exposing the value |
@@ -132,7 +130,7 @@ policy:
       key: ['private[_%.%-]?key']
 ```
 
-Mask only specific keys by default. Everything the rules don't list stays readable, so list every spelling your files use, upper case included:
+Mask only specific keys by default. Everything the rules don't match stays readable, so let the rule match every case:
 
 ```yaml
 version: 1
@@ -141,24 +139,34 @@ policy:
   rules:
     - id: mask-sensitive-keys
       action: mask
+      ignore_case: true
       key:
         - password
-        - PASSWORD
         - secret
-        - SECRET
         - token
-        - TOKEN
         - api[_%-]*key
-        - API[_%-]*KEY
 ```
 
-A key written another way (`ApiKey`, `Password`) matches none of these and is left unmasked. `default_action: ignore` also makes camouflage warn about the file, since it can leave values unmasked.
+This masks `DB_PASSWORD`, `api_token` and `ApiKey` alike, and leaves `LOG_LEVEL` readable. Without `ignore_case` the lower-case patterns would miss the upper-case keys of a `.env`, and those would be left unmasked. `default_action: ignore` also makes camouflage warn about the file, since it can leave values unmasked.
 
 ## Status and Audit
 
 `:CamouflageStatus` reports whether policy is enabled and how many variables were ignored in the current buffer.
 
 [[Workspace Audit]] applies the same policy and includes redacted policy metadata in each finding.
+
+## ignore_case
+
+Key patterns are case-sensitive by default. With `ignore_case: true` a rule's `key` patterns are tried against the key as written and against the lower-cased key, the way the [[Weak Secret Check]] patterns are, so a pattern written in lower case covers every case:
+
+| Pattern | `ignore_case` | Matches |
+|---------|---------------|---------|
+| `password` | `false` (default) | `db_password` |
+| `password` | `true` | `db_password`, `DB_PASSWORD`, `DbPassword` |
+| `^DB_PASSWORD$` | `true` | `DB_PASSWORD`, `db_password`, `Db_Password` |
+| `^%u+_TOKEN$` | `true` | `API_TOKEN` only |
+
+An exact key, a pattern wrapped in `^` and `$` with no other pattern characters in it, is compared in any case. A pattern itself isn't lower-cased, so a class like `%u` still means upper case, and a pattern written in upper case (`PASSWORD`) still only matches upper case.
 
 ## How a rule masks
 
@@ -183,7 +191,8 @@ policy:
       show_end: 4
     - id: fixed-width
       action: mask
-      key: ['password', 'PASSWORD']
+      ignore_case: true
+      key: ['password']
       mask_char: '#'
       mask_length: 10
 ```

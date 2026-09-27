@@ -17,7 +17,7 @@ It is intentionally conservative. For example, `PASSWORD=password` is flagged, w
 
 The check uses key context from `sensitive_key_patterns`, so the same value can be ignored under a non-sensitive key and flagged under `PASSWORD`, `API_KEY`, `TOKEN`, or similar keys.
 
-The patterns here (sensitive, ignored key and ignored value) are tried against the text as written and in lower case, so `password` also catches `DB_PASSWORD`. [[Rule Based Policy]] keys don't do that and are case-sensitive.
+The patterns here (sensitive, ignored key and ignored value) are tried against the text as written and in lower case, so `password` also catches `DB_PASSWORD`. [[Rule Based Policy]] keys are case-sensitive unless the rule sets `ignore_case: true`.
 
 ## Configuration
 

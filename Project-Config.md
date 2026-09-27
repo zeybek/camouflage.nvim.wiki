@@ -132,6 +132,7 @@ policy:
     - id: force-client-secrets
       action: mask
       allow_force: true
+      ignore_case: true
       key:
         - client[_%.%-]?secret
         - private[_%.%-]?key
